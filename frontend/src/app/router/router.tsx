@@ -1,11 +1,9 @@
 import { createBrowserRouter } from "react-router-dom";
 
+import { RouteErrorBoundary } from "@/components/error/RouteErrorBoundary";
 import NotFound from "@/components/NotFound";
+import AuthPage from "@/features/auth/page/AuthPage";
 import Home from "@/features/home/pages/Home";
-
-const RouteErrorBoundary = () => {
-  return <div>dummy</div>;
-};
 
 export const router = createBrowserRouter([
   {
@@ -15,6 +13,10 @@ export const router = createBrowserRouter([
       {
         index: true,
         Component: Home,
+      },
+      {
+        path: "auth",
+        Component: AuthPage,
       },
     ],
   },

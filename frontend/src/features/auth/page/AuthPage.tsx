@@ -1,9 +1,12 @@
-import React from 'react'
+import { AuthTabsCard } from "@/features/auth/components/AuthTabsCard";
+import { AuthLayout } from "@/features/auth/layouts/AuthLayout";
 
 const AuthPage = () => {
   return (
-    <div>AuthPage</div>
-  )
-}
+    <AuthLayout>
+      <AuthTabsCard />
+    </AuthLayout>
+  );
+};
 
-export default AuthPage
+export default AuthPage;

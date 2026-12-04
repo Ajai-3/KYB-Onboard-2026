@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Menu } from "lucide-react";
+import { Link } from "react-router-dom";
 
+import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,22 +13,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { NAV_ITEMS } from "@/features/home/data/homeContent";
-
-const BrandMark = () => (
-  <svg
-    width="20"
-    height="14"
-    viewBox="0 0 20 14"
-    fill="none"
-    aria-hidden="true"
-    className="shrink-0 text-surface-muted"
-  >
-    <path
-      d="M1 2L5 12H8L4 2H1ZM7.5 2L11.5 12H14.5L10.5 2H7.5ZM14 2L17 9.5L19 7L17 2H14Z"
-      fill="currentColor"
-    />
-  </svg>
-);
 
 export const HomeNavbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -60,17 +46,17 @@ export const HomeNavbar = () => {
         </nav>
 
         <div className="hidden items-center gap-ds-3 md:flex">
-          <a
-            href="#lifecycle"
+          <Link
+            to="/auth"
             className="rounded-ds-xs px-ds-2 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow"
           >
-            Reviewer Queue
-          </a>
+            Sign in
+          </Link>
           <Button
             asChild
             className="h-9 rounded-ds-pill bg-surface-muted px-ds-5 text-ds-sm font-medium text-midnight hover:bg-snow"
           >
-            <a href="#workflow">Get started</a>
+            <Link to="/auth">Get started</Link>
           </Button>
         </div>
 
@@ -120,24 +106,24 @@ export const HomeNavbar = () => {
                     asChild
                     className="h-10 w-full rounded-ds-pill bg-surface-muted text-midnight hover:bg-snow"
                   >
-                    <a
-                      href="#workflow"
+                    <Link
+                      to="/auth"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Get started
-                    </a>
+                    </Link>
                   </Button>
                   <Button
                     variant="outline"
                     asChild
                     className="h-10 w-full rounded-ds-pill border-midnight-80 bg-midnight-95 text-snow hover:bg-midnight-80"
                   >
-                    <a
-                      href="#lifecycle"
+                    <Link
+                      to="/auth"
                       onClick={() => setMobileMenuOpen(false)}
                     >
-                      Reviewer Queue
-                    </a>
+                      Sign in
+                    </Link>
                   </Button>
                 </div>
               </nav>

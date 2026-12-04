@@ -303,3 +303,48 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 54%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 54%, transparent 100%);
 }
+
+/* Unified continuous wide S-curve blend for AuthLayout on desktop (zero banding/line) */
+@media (min-width: 1024px) {
+  .auth-split-bg {
+    background-color: var(--ds-snow);
+    background-image: linear-gradient(
+      in oklab to right,
+      var(--ds-midnight) 0%,
+      var(--ds-midnight) 36%,
+      color-mix(in oklab, var(--ds-midnight) 94%, var(--ds-snow)) 42%,
+      color-mix(in oklab, var(--ds-midnight) 80%, var(--ds-snow)) 47%,
+      color-mix(in oklab, var(--ds-midnight) 58%, var(--ds-snow)) 52%,
+      color-mix(in oklab, var(--ds-midnight) 34%, var(--ds-snow)) 57%,
+      color-mix(in oklab, var(--ds-midnight) 14%, var(--ds-snow)) 62%,
+      color-mix(in oklab, var(--ds-midnight) 3%, var(--ds-snow)) 66%,
+      var(--ds-snow) 70%,
+      var(--ds-snow) 100%
+    );
+  }
+}
+
+.auth-ambient-glow {
+  background-image: radial-gradient(
+    circle at 24% 24%,
+    color-mix(in srgb, var(--ds-lime) 13%, transparent),
+    transparent 38%
+  );
+}
+
+.auth-dots-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 24%,
+    rgba(0, 0, 0, 0.5) 42%,
+    transparent 60%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 24%,
+    rgba(0, 0, 0, 0.5) 42%,
+    transparent 60%
+  );
+}
