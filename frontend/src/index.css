@@ -5,9 +5,145 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Single Source of Truth — Design System Tokens
+ * Aligned with frontend/docs/DESIGN.md, frontend/docs/SKILL.md, and Middesk palette.
+ * Components must reference semantic tokens/utilities rather than raw hex values.
+ */
+:root {
+    /* Core Midnight Teal & Neutral Palette */
+    --ds-midnight: #0b3139;
+    --ds-midnight-95: #173b43;
+    --ds-midnight-80: #3c5a61;
+    --ds-midnight-60: #6d8388;
+    --ds-midnight-40: #9dadb0;
+    --ds-midnight-20: #ced6d7;
+    --ds-snow: #f8f8f8;
+    --ds-black: #000000;
+    --ds-white: #ffffff;
+    --ds-lime: #a3f629;
+    --ds-lime-hover: #b7fa52;
+
+    /* DESIGN.md Semantic Aliases */
+    --ds-text-primary: var(--ds-midnight);
+    --ds-text-secondary: var(--ds-midnight-80);
+    --ds-text-tertiary: var(--ds-snow);
+    --ds-text-inverse: var(--ds-midnight-95);
+    --ds-surface-base: var(--ds-black);
+    --ds-surface-muted: var(--ds-white);
+
+    /* Spacing Scale (DESIGN.md) */
+    --ds-space-1: 5px;
+    --ds-space-2: 8px;
+    --ds-space-3: 10px;
+    --ds-space-4: 12.5px;
+    --ds-space-5: 16px;
+    --ds-space-6: 20px;
+    --ds-space-7: 24px;
+    --ds-space-8: 40px;
+
+    /* Radius & Motion Tokens (DESIGN.md) */
+    --ds-radius-xs: 2.5px;
+    --ds-radius-sm: 15px;
+    --ds-radius-md: 16px;
+    --ds-radius-lg: 18px;
+    --ds-radius-pill: 30504000px;
+    --ds-motion-instant: 150ms;
+    --ds-motion-fast: 400ms;
+
+    /* Semantic UI & shadcn/ui Mappings (Dark-first Midnight surface) */
+    --background: var(--ds-midnight);
+    --foreground: var(--ds-snow);
+    --card: var(--ds-midnight-95);
+    --card-foreground: var(--ds-snow);
+    --popover: var(--ds-midnight-95);
+    --popover-foreground: var(--ds-snow);
+    --primary: var(--ds-white);
+    --primary-foreground: var(--ds-midnight);
+    --secondary: var(--ds-midnight-95);
+    --secondary-foreground: var(--ds-snow);
+    --muted: var(--ds-midnight-95);
+    --muted-foreground: var(--ds-midnight-40);
+    --accent: var(--ds-midnight-80);
+    --accent-foreground: var(--ds-snow);
+    --destructive: #f04438;
+    --border: color-mix(in srgb, var(--ds-snow) 14%, transparent);
+    --input: color-mix(in srgb, var(--ds-snow) 18%, transparent);
+    --ring: var(--ds-lime);
+    --chart-1: var(--ds-lime);
+    --chart-2: var(--ds-snow);
+    --chart-3: var(--ds-midnight-40);
+    --chart-4: var(--ds-midnight-60);
+    --chart-5: var(--ds-midnight-80);
+    --radius: var(--ds-radius-sm);
+
+    /* Sidebar Tokens */
+    --sidebar: var(--ds-midnight-95);
+    --sidebar-foreground: var(--ds-snow);
+    --sidebar-primary: var(--ds-lime);
+    --sidebar-primary-foreground: var(--ds-midnight);
+    --sidebar-accent: var(--ds-midnight-80);
+    --sidebar-accent-foreground: var(--ds-snow);
+    --sidebar-border: color-mix(in srgb, var(--ds-snow) 14%, transparent);
+    --sidebar-ring: var(--ds-lime);
+}
+
 @theme inline {
+    --font-sans: 'ABC Monument Grotesk', 'Geist Variable', system-ui, Helvetica, Arial, sans-serif;
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+
+    /* Core Palette Utilities (accessible everywhere via bg-*, text-*, border-*) */
+    --color-midnight: var(--ds-midnight);
+    --color-midnight-95: var(--ds-midnight-95);
+    --color-midnight-80: var(--ds-midnight-80);
+    --color-midnight-60: var(--ds-midnight-60);
+    --color-midnight-40: var(--ds-midnight-40);
+    --color-midnight-20: var(--ds-midnight-20);
+    --color-snow: var(--ds-snow);
+    --color-surface-base: var(--ds-surface-base);
+    --color-surface-muted: var(--ds-surface-muted);
+    --color-lime-accent: var(--ds-lime);
+    --color-lime-accent-hover: var(--ds-lime-hover);
+
+    /* Semantic Text Utilities */
+    --color-ink-primary: var(--ds-snow);
+    --color-ink-secondary: var(--ds-midnight-40);
+    --color-ink-muted: var(--ds-midnight-20);
+    --color-ink-dark: var(--ds-midnight);
+    --color-ink-dark-secondary: var(--ds-midnight-80);
+
+    /* Design System Typography Scale */
+    --text-ds-xs: 12px;
+    --text-ds-sm: 14px;
+    --text-ds-md: 16px;
+    --text-ds-lg: 20px;
+    --text-ds-xl: 32px;
+    --text-ds-2xl: 40px;
+    --text-ds-3xl: 56px;
+    --text-ds-4xl: 64px;
+
+    /* Design System Spacing Utilities */
+    --spacing-ds-1: var(--ds-space-1);
+    --spacing-ds-2: var(--ds-space-2);
+    --spacing-ds-3: var(--ds-space-3);
+    --spacing-ds-4: var(--ds-space-4);
+    --spacing-ds-5: var(--ds-space-5);
+    --spacing-ds-6: var(--ds-space-6);
+    --spacing-ds-7: var(--ds-space-7);
+    --spacing-ds-8: var(--ds-space-8);
+
+    /* Design System Radius Utilities */
+    --radius-ds-xs: var(--ds-radius-xs);
+    --radius-ds-sm: var(--ds-radius-sm);
+    --radius-ds-md: var(--ds-radius-md);
+    --radius-ds-lg: var(--ds-radius-lg);
+    --radius-ds-pill: var(--ds-radius-pill);
+
+    /* Design System Motion */
+    --transition-duration-instant: var(--ds-motion-instant);
+    --transition-duration-fast: var(--ds-motion-fast);
+
+    /* Standard shadcn Mappings */
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,83 +184,89 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
+  }
+
   html {
-    @apply font-sans;
-    }
+    @apply font-sans scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 400;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Hero subtle dot-grid + lime ambient glow */
+.bg-hero-grid {
+  background-image:
+    radial-gradient(
+      circle at 80% 20%,
+      color-mix(in srgb, var(--ds-lime) 14%, transparent),
+      transparent 48%
+    ),
+    radial-gradient(
+      color-mix(in srgb, var(--ds-snow) 8%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 16px 16px;
+}
+
+/* Lifecycle card dark-teal + bottom-left lime aura (matches Middesk feature panels) */
+.bg-lifecycle-card {
+  background-color: var(--ds-midnight);
+  background-image:
+    radial-gradient(
+      circle at 12% 96%,
+      color-mix(in srgb, var(--ds-lime) 48%, transparent),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 88% 12%,
+      color-mix(in srgb, var(--ds-midnight-80) 45%, transparent),
+      transparent 55%
+    );
+}
+
+/* Glassy dark-teal footer backdrop */
+.bg-footer-glass {
+  background-color: var(--ds-midnight);
+  background-image:
+    radial-gradient(
+      circle at 24% 38%,
+      color-mix(in srgb, var(--ds-lime) 26%, transparent),
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 78% 68%,
+      color-mix(in srgb, var(--ds-lime) 22%, transparent),
+      transparent 48%
+    ),
+    radial-gradient(
+      color-mix(in srgb, var(--ds-snow) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 100% 100%, 14px 14px;
+}
+
+/* Large gradient wordmark in footer */
+.text-wordmark-gradient {
+  background-image: linear-gradient(
+    90deg,
+    var(--ds-midnight-20) 0%,
+    var(--ds-snow) 36%,
+    var(--ds-lime) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
