@@ -8,7 +8,7 @@ const ERROR_MESSAGES = {
   INVALID_OR_EXPIRED_TOKEN: "Verification token is invalid or expired",
   UNAUTHORIZED: "Unauthorized access",
   FORBIDDEN: "You do not have permission to access this resource",
-  INTERNAL_SERVER_ERROR: "Internal server error",
+  INTERNAL_SERVER_ERROR: "Request failed, please try again later",
 } as const;
 
 export default ERROR_MESSAGES;

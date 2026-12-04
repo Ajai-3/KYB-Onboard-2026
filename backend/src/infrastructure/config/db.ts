@@ -1,14 +1,14 @@
-import 'dotenv/config';
 import postgres from '@prisma/orm-postgres/runtime';
 import { contractFromJson } from '@prisma/orm-postgres/static';
 import type { Contract } from '../../../prisma/contract.js';
 import contractJson from '../../../prisma/contract.json' with { type: 'json' };
+import { env } from './env.js';
 
 export const contract = contractFromJson<Contract>(contractJson);
 
 export const db = postgres({
   contract,
-  url: process.env['DATABASE_URL']!,
+  url: env.databaseUrl,
 });
 
 export async function connectDatabase(): Promise<void> {

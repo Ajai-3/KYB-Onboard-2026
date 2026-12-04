@@ -3,10 +3,15 @@ import { toSafeUser } from "../../mappers/UserMapper.js";
 import { BadRequestError } from "../../../domain/error/BadRequestError.js";
 import { ForbiddenError } from "../../../domain/error/ForbiddenError.js";
 import { NotFoundError } from "../../../domain/error/NotFoundError.js";
+import type { UserEntity } from "../../../domain/entities/User.js";
 import type { IUserRepository } from "../../../domain/repositories/IUserRepository.js";
 import { TYPES } from "../../../infrastructure/invercify/types.js";
 import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
-import { verifyAccountToken } from "../../../shared/utils/tokenHelper.js";
+import {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyAccountToken,
+} from "../../../shared/utils/tokenHelper.js";
 import type {
   VerifyDTO,
   VerifyResultDTO,
@@ -43,7 +48,7 @@ export class VerifyUseCase implements IVerifyUseCase {
     }
 
     if (user.status === STATUS.ACTIVE) {
-      return { user: toSafeUser(user) };
+      return this.createVerifyResult(user);
     }
 
     const updatedUser = await this._userRepository.updateStatus(
@@ -54,6 +59,20 @@ export class VerifyUseCase implements IVerifyUseCase {
       throw new NotFoundError(ERROR_MESSAGES.USER_NOT_FOUND);
     }
 
-    return { user: toSafeUser(updatedUser) };
+    return this.createVerifyResult(updatedUser);
+  }
+
+  private createVerifyResult(user: UserEntity): VerifyResultDTO {
+    const payload = {
+      userId: user.id,
+      role: user.role,
+      status: user.status,
+    };
+
+    return {
+      user: toSafeUser(user),
+      accessToken: generateAccessToken(payload),
+      refreshToken: generateRefreshToken(payload),
+    };
   }
 }

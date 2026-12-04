@@ -107,7 +107,7 @@ export class AuthController implements IAuthController {
   //# ================================================================================================================
   //# VERIFY USER
   //# ================================================================================================================
-  //# POST /api/v1/auth/verify
+  //# PATCH /api/v1/auth/verify
   //# Request query: { token }
   //# This controller verifies the user's account
   //# ================================================================================================================
@@ -122,7 +122,8 @@ export class AuthController implements IAuthController {
         token: req.query.token,
       });
 
-      const result = await this._verifyUseCase.execute(dto);
+      const { refreshToken, ...result } = await this._verifyUseCase.execute(dto);
+      setCookie(res, refreshToken, "refresh_token");
 
       sendResponse(res, HttpStatus.OK, "Account Verification Successful", {
         ...result,

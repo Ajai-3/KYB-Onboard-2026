@@ -19,7 +19,6 @@ export interface RegisterDTO {
 
 export interface RegisterResultDTO {
   user: SafeUser;
-  verifyToken: string;
 }
 
 export interface VerifyDTO {
@@ -28,6 +27,8 @@ export interface VerifyDTO {
 
 export interface VerifyResultDTO {
   user: SafeUser;
+  accessToken: string;
+  refreshToken: string;
 }
 
 export interface LogoutDTO {
@@ -39,5 +40,6 @@ export interface RefreshTokenDTO {
 }
 
 export interface RefreshTokenResultDTO {
+  user: SafeUser;
   accessToken: string;
 }

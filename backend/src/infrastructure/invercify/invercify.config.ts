@@ -10,9 +10,11 @@ import { RegisterUseCase } from "../../applications/usercase/auth/RegisterUseCas
 import { RefreshTokenUseCase } from "../../applications/usercase/auth/RefreshTokenUseCase.js";
 import { VerifyUseCase } from "../../applications/usercase/auth/VerifyUseCase.js";
 import type { IUserRepository } from "../../domain/repositories/IUserRepository.js";
+import type { IEmailService } from "../../applications/interface/services/IEmailService.js";
 import { AuthController } from "../../presentation/controller/auth/AuthController.js";
 import type { IAuthController } from "../../presentation/interface/auth/IAuthController.js";
 import { UserRepository } from "../repositories/UserRepository.js";
+import { NodemailerEmailService } from "../email/NodemailerEmailService.js";
 import { TYPES } from "./types.js";
 
 const container = new Container();
@@ -21,6 +23,10 @@ const container = new Container();
 container
   .bind<IUserRepository>(TYPES.IUserRepository)
   .to(UserRepository)
+  .inSingletonScope();
+container
+  .bind<IEmailService>(TYPES.IEmailService)
+  .to(NodemailerEmailService)
   .inSingletonScope();
 
 // Use Cases

@@ -7,6 +7,7 @@ import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { hashPassword } from "../../../shared/utils/passwordHelper.js";
 import { STATUS } from "../../../domain/types/user.types.js";
 import { generateVerifyToken } from "../../../shared/utils/tokenHelper.js";
+import type { IEmailService } from "../../interface/services/IEmailService.js";
 import type {
   RegisterDTO,
   RegisterResultDTO,
@@ -18,6 +19,9 @@ export class RegisterUseCase implements IRegisterUseCase {
   constructor(
     @inject(TYPES.IUserRepository)
     private readonly _userRepository: IUserRepository,
+
+    @inject(TYPES.IEmailService)
+    private readonly _emailService: IEmailService,
   ) {}
 
   async execute(dto: RegisterDTO): Promise<RegisterResultDTO> {
@@ -38,9 +42,19 @@ export class RegisterUseCase implements IRegisterUseCase {
 
     const verifyToken = generateVerifyToken(createdUser.id, createdUser.email);
 
+    try {
+      await this._emailService.sendVerificationEmail({
+        email: createdUser.email,
+        name: createdUser.name,
+        token: verifyToken,
+      });
+    } catch (error) {
+      await this._userRepository.delete({ id: createdUser.id });
+      throw error;
+    }
+
     return {
       user: toSafeUser(createdUser),
-      verifyToken,
     };
   }
 }

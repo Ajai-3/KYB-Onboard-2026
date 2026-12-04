@@ -6,4 +6,5 @@ export const TYPES = {
   ILogoutUseCase: Symbol.for("ILogoutUseCase"),
   IRefreshTokenUseCase: Symbol.for("IRefreshTokenUseCase"),
   IUserRepository: Symbol.for("IUserRepository"),
+  IEmailService: Symbol.for("IEmailService"),
 };
