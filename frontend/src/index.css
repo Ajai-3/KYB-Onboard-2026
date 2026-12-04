@@ -206,19 +206,46 @@
   }
 }
 
-/* Hero subtle dot-grid + lime ambient glow */
+/* Hero static ambient glow + dot grid where only dots glow near cursor */
 .bg-hero-grid {
-  background-image:
-    radial-gradient(
-      circle at 80% 20%,
-      color-mix(in srgb, var(--ds-lime) 14%, transparent),
-      transparent 48%
-    ),
-    radial-gradient(
-      color-mix(in srgb, var(--ds-snow) 8%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 100% 100%, 16px 16px;
+  background-image: radial-gradient(
+    circle at 82% 22%,
+    color-mix(in srgb, var(--ds-lime) 14%, transparent),
+    transparent 46%
+  );
+  background-size: 100% 100%;
+}
+
+.hero-dots-layer {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ds-snow) 9%, transparent) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 16px 16px;
+}
+
+.hero-dots-glow {
+  background-image: radial-gradient(
+    var(--ds-lime) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 16px 16px;
+  opacity: 0;
+  transition: opacity var(--ds-motion-instant) ease;
+  -webkit-mask-image: radial-gradient(
+    circle 150px at var(--hero-mx, -200px) var(--hero-my, -200px),
+    #000 0%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle 150px at var(--hero-mx, -200px) var(--hero-my, -200px),
+    #000 0%,
+    transparent 100%
+  );
+}
+
+.hero-interactive:hover .hero-dots-glow {
+  opacity: 0.9;
 }
 
 /* Lifecycle card dark-teal + bottom-left lime aura (matches Middesk feature panels) */
@@ -269,4 +296,10 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Smooth transparent bottom fade so preview panels merge into hero background */
+.mask-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 54%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 54%, transparent 100%);
 }

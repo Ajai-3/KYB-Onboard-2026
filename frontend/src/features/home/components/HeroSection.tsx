@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { ArrowRight, CheckCircle2, FileCheck2, ShieldAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -34,12 +35,30 @@ const HeroAccentIcon = () => (
 );
 
 export const HeroSection = () => {
+  const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    event.currentTarget.style.setProperty("--hero-mx", `${x.toFixed(0)}px`);
+    event.currentTarget.style.setProperty("--hero-my", `${y.toFixed(0)}px`);
+  };
+
   return (
     <section
       id="top"
-      className="bg-hero-grid border-b border-midnight-80/60 bg-midnight pt-6 pb-8 sm:pt-8 sm:pb-10"
+      onMouseMove={handleMouseMove}
+      className="bg-hero-grid hero-interactive relative overflow-hidden bg-midnight pt-8 pb-0 sm:pt-10 sm:pb-0"
     >
-      <div className="w-full px-4 sm:px-6 lg:px-8">
+      <div
+        aria-hidden="true"
+        className="hero-dots-layer pointer-events-none absolute inset-0"
+      />
+      <div
+        aria-hidden="true"
+        className="hero-dots-glow pointer-events-none absolute inset-0"
+      />
+
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <HeroAccentIcon />
 
@@ -76,8 +95,8 @@ export const HeroSection = () => {
           </div>
         </div>
 
-        {/* Full-width Elevated Midnight Dashboard Preview using shadcn Card & Table */}
-        <Card className="mt-6 w-full gap-0 rounded-ds-lg border border-midnight-80/80 bg-midnight-95/90 p-3 text-snow shadow-2xl ring-0 sm:p-4">
+        {/* Elevated Midnight Dashboard Preview with margins & transparent bottom merge */}
+        <Card className="mask-fade-bottom mx-auto mt-10 w-full max-w-5xl gap-0 rounded-t-ds-lg rounded-b-none border border-b-0 border-midnight-80/80 bg-midnight-95/90 p-3 pb-14 text-snow shadow-2xl ring-0 sm:mt-12 sm:p-5 sm:pb-20">
           <div className="flex gap-3">
             <div
               aria-hidden="true"
@@ -94,9 +113,9 @@ export const HeroSection = () => {
               </span>
             </div>
 
-            <div className="min-w-0 flex-1 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-ds-sm border border-midnight-80/70 bg-midnight/60 px-4 py-2">
-                <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="mx-1 mt-1 mb-5 flex flex-wrap items-center justify-between gap-2 rounded-ds-sm border border-midnight-80/70 bg-midnight/60 px-5 py-3 sm:mx-3">
+                <div className="flex items-center gap-2.5">
                   <span className="text-ds-md font-medium text-snow sm:text-ds-lg">
                     Northstar Logistics LLC
                   </span>
