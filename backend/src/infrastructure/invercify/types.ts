@@ -4,5 +4,6 @@ export const TYPES = {
   IRegisterUseCase: Symbol.for("IRegisterUseCase"),
   IVerifyUseCase: Symbol.for("IVerifyUseCase"),
   ILogoutUseCase: Symbol.for("ILogoutUseCase"),
+  IRefreshTokenUseCase: Symbol.for("IRefreshTokenUseCase"),
   IUserRepository: Symbol.for("IUserRepository"),
 };

@@ -2,10 +2,12 @@ import { Container } from "inversify";
 import type ILoginUseCase from "../../applications/interface/usecase/auth/ILoginUseCase.js";
 import type ILogoutUseCase from "../../applications/interface/usecase/auth/ILogoutUseCase.js";
 import type IRegisterUseCase from "../../applications/interface/usecase/auth/IRegisterUseCase.js";
+import type IRefreshTokenUseCase from "../../applications/interface/usecase/auth/IRefreshTokenUseCase.js";
 import type IVerifyUseCase from "../../applications/interface/usecase/auth/IVerifyUseCase.js";
 import { LoginUseCase } from "../../applications/usercase/auth/LoginUseCase.js";
 import { LogoutUseCase } from "../../applications/usercase/auth/LogoutUseCase.js";
 import { RegisterUseCase } from "../../applications/usercase/auth/RegisterUseCase.js";
+import { RefreshTokenUseCase } from "../../applications/usercase/auth/RefreshTokenUseCase.js";
 import { VerifyUseCase } from "../../applications/usercase/auth/VerifyUseCase.js";
 import type { IUserRepository } from "../../domain/repositories/IUserRepository.js";
 import { AuthController } from "../../presentation/controller/auth/AuthController.js";
@@ -37,6 +39,10 @@ container
 container
   .bind<ILogoutUseCase>(TYPES.ILogoutUseCase)
   .to(LogoutUseCase)
+  .inSingletonScope();
+container
+  .bind<IRefreshTokenUseCase>(TYPES.IRefreshTokenUseCase)
+  .to(RefreshTokenUseCase)
   .inSingletonScope();
 
 // Controllers

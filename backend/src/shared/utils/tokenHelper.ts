@@ -31,6 +31,10 @@ export function verifyAccessToken(token: string): AuthPayload {
   return jwt.verify(token, env.jwt.access.secret) as AuthPayload;
 }
 
+export function verifyRefreshToken(token: string): AuthPayload {
+  return jwt.verify(token, env.jwt.refresh.secret) as AuthPayload;
+}
+
 export function verifyAccountToken(token: string): VerifyTokenPayload {
   return jwt.verify(token, env.jwt.verify.secret) as VerifyTokenPayload;
 }
