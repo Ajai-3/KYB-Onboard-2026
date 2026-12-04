@@ -7,6 +7,8 @@ import { router } from "@/app/router/router";
 import { RouterProvider } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryProvider } from "@/app/api/providers/QueryClient";
+import { Toaster } from "react-hot-toast";
+import { AppBootstrap } from "@/components/AppBootstrap";
 
 import "./index.css";
 
@@ -15,7 +17,10 @@ createRoot(document.getElementById("root")!).render(
     <Provider store={store}>
       <QueryProvider>
         <TooltipProvider>
-          <RouterProvider router={router} />
+          <AppBootstrap>
+            <RouterProvider router={router} />
+          </AppBootstrap>
+          <Toaster position="top-right" />
         </TooltipProvider>
       </QueryProvider>
     </Provider>

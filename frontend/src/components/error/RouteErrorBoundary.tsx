@@ -16,6 +16,7 @@ import {
 
 import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
+import { HttpStatus } from "@/constants/HttpStatus";
 import {
   Card,
   CardContent,
@@ -49,7 +50,7 @@ function extractErrorDetails(error: unknown): ErrorDetails {
       statusLabel: `HTTP ${error.status}`,
       title: error.statusText || "Unexpected route error",
       message:
-        error.status === 404
+        error.status === HttpStatus.NOT_FOUND
           ? "The requested page could not be found."
           : "The application encountered an error while loading this route.",
       technicalText: [

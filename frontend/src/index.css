@@ -348,3 +348,23 @@
     transparent 60%
   );
 }
+
+/* Smooth horizontal loading bar for full-page AppLoader */
+@keyframes app-loader-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.app-loader-bar {
+  animation: app-loader-slide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-loader-bar {
+    animation-duration: 2.8s;
+  }
+}

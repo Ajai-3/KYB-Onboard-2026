@@ -10,26 +10,28 @@ import {
   loginSchema,
   type LoginInput,
 } from "@/features/auth/schemas/authSchema";
+import { useLoginMutation } from "@/features/auth/hooks/useLoginMutation";
 
 export const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [serverError, setServerError] = useState("");
+  const loginMutation = useLoginMutation(setServerError);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     mode: "onChange",
     defaultValues: {
-      email: "goojayoon666@gmail.com",
-      password: "1q2w3e4r@A",
+      email: "",
+      password: "",
     },
   });
 
   const onSubmit = (data: LoginInput) => {
-    setSubmittedEmail(data.email);
+    loginMutation.mutate(data);
   };
 
   return (
@@ -98,22 +100,21 @@ export const LoginForm = () => {
         </p>
       </div>
 
-      {submittedEmail && (
+      {serverError && (
         <p
-          role="status"
-          className="rounded-ds-xs border border-midnight-20 bg-snow px-3 py-2 text-ds-xs text-ink-dark"
+          role="alert"
+          className="rounded-ds-xs border border-destructive/30 bg-snow px-3 py-2 text-ds-xs text-destructive"
         >
-          Ready to sign in as{" "}
-          <span className="font-semibold">{submittedEmail}</span>.
+          {serverError}
         </p>
       )}
 
       <Button
         type="submit"
-        disabled={isSubmitting}
+        disabled={loginMutation.isPending}
         className="group mt-1 h-10 w-full justify-between rounded-ds-pill bg-midnight pr-1.5 pl-5 text-ds-sm font-medium text-snow hover:bg-midnight-95"
       >
-        <span>Sign in to portal</span>
+        <span>{loginMutation.isPending ? "Signing in…" : "Sign in to portal"}</span>
         <span className="inline-flex size-7 items-center justify-center rounded-ds-sm bg-lime-accent text-midnight transition-colors duration-instant group-hover:bg-lime-accent-hover">
           <ArrowRight className="size-4" aria-hidden="true" />
         </span>

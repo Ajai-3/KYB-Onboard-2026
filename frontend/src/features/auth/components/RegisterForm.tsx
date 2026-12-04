@@ -10,15 +10,17 @@ import {
   registerSchema,
   type RegisterInput,
 } from "@/features/auth/schemas/authSchema";
+import { useSignupMutation } from "@/features/auth/hooks/useSignupMutation";
 
 export const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const [registeredUser, setRegisteredUser] = useState<string | null>(null);
+  const [serverError, setServerError] = useState("");
+  const signupMutation = useSignupMutation(setServerError);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     mode: "onChange",
@@ -30,7 +32,7 @@ export const RegisterForm = () => {
   });
 
   const onSubmit = (data: RegisterInput) => {
-    setRegisteredUser(data.name);
+    signupMutation.mutate(data);
   };
 
   return (
@@ -123,22 +125,21 @@ export const RegisterForm = () => {
         </p>
       </div>
 
-      {registeredUser && (
+      {serverError && (
         <p
-          role="status"
-          className="rounded-ds-xs border border-midnight-20 bg-snow px-3 py-2 text-ds-xs text-ink-dark"
+          role="alert"
+          className="rounded-ds-xs border border-destructive/30 bg-snow px-3 py-2 text-ds-xs text-destructive"
         >
-          Account details validated for{" "}
-          <span className="font-semibold">{registeredUser}</span>.
+          {serverError}
         </p>
       )}
 
       <Button
         type="submit"
-        disabled={isSubmitting}
+        disabled={signupMutation.isPending}
         className="group mt-1 h-10 w-full justify-between rounded-ds-pill bg-midnight pr-1.5 pl-5 text-ds-sm font-medium text-snow hover:bg-midnight-95"
       >
-        <span>Create account</span>
+        <span>{signupMutation.isPending ? "Creating account…" : "Create account"}</span>
         <span className="inline-flex size-7 items-center justify-center rounded-ds-sm bg-lime-accent text-midnight transition-colors duration-instant group-hover:bg-lime-accent-hover">
           <ArrowRight className="size-4" aria-hidden="true" />
         </span>

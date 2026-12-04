@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import { LogOut, Menu, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { BrandMark } from "@/components/BrandMark";
@@ -13,9 +13,75 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { NAV_ITEMS } from "@/features/home/data/homeContent";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ConfirmationDialog } from "@/components/common/ConfirmationDialog";
+import { useAppSelector } from "@/app/redux/hooks";
+import { useLogoutMutation } from "@/features/auth/hooks/useLogoutMutation";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+interface ProfileMenuProps {
+  name?: string;
+  onLogout: () => void;
+  isLoggingOut: boolean;
+}
+
+const ProfileMenu = ({ name, onLogout, isLoggingOut }: ProfileMenuProps) => (
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Open profile menu"
+        className="size-10 rounded-full p-0 hover:bg-midnight-80"
+      >
+        <Avatar className="size-9 border border-midnight-40 bg-lime-accent text-midnight">
+          <AvatarFallback className="bg-lime-accent text-midnight">
+            {name ? (
+              name
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((part) => part.charAt(0).toUpperCase())
+                .join("")
+            ) : (
+              <UserRound className="size-4" aria-hidden="true" />
+            )}
+          </AvatarFallback>
+        </Avatar>
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end" className="min-w-44">
+      <DropdownMenuLabel>{name || "Your account"}</DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onSelect={onLogout} disabled={isLoggingOut}>
+        <LogOut aria-hidden="true" />
+        {isLoggingOut ? "Signing out…" : "Log out"}
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+);
 
 export const HomeNavbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const user = useAppSelector((state) => state.auth.user);
+  const isAuthenticated = useAppSelector(
+    (state) => state.auth.isAuthenticated,
+  );
+  const logoutMutation = useLogoutMutation();
+  const handleLogout = () => setLogoutConfirmOpen(true);
+  const confirmLogout = () => {
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => setLogoutConfirmOpen(false),
+    });
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-midnight-80/60 bg-midnight/95 backdrop-blur-md">
@@ -46,21 +112,38 @@ export const HomeNavbar = () => {
         </nav>
 
         <div className="hidden items-center gap-ds-3 md:flex">
-          <Link
-            to="/auth"
-            className="rounded-ds-xs px-ds-2 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow"
-          >
-            Sign in
-          </Link>
-          <Button
-            asChild
-            className="h-9 rounded-ds-pill bg-surface-muted px-ds-5 text-ds-sm font-medium text-midnight hover:bg-snow"
-          >
-            <Link to="/auth">Get started</Link>
-          </Button>
+          {isAuthenticated ? (
+            <ProfileMenu
+              name={user?.name}
+              onLogout={handleLogout}
+              isLoggingOut={logoutMutation.isPending}
+            />
+          ) : (
+            <>
+              <Link
+                to="/auth"
+                className="rounded-ds-xs px-ds-2 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow"
+              >
+                Sign in
+              </Link>
+              <Button
+                asChild
+                className="h-9 rounded-ds-pill bg-surface-muted px-ds-5 text-ds-sm font-medium text-midnight hover:bg-snow"
+              >
+                <Link to="/auth">Get started</Link>
+              </Button>
+            </>
+          )}
         </div>
 
-        <div className="md:hidden">
+        <div className="flex items-center gap-1 md:hidden">
+          {isAuthenticated && (
+            <ProfileMenu
+              name={user?.name}
+              onLogout={handleLogout}
+              isLoggingOut={logoutMutation.isPending}
+            />
+          )}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button
@@ -131,6 +214,17 @@ export const HomeNavbar = () => {
           </Sheet>
         </div>
       </div>
+      <ConfirmationDialog
+        open={logoutConfirmOpen}
+        onOpenChange={setLogoutConfirmOpen}
+        title="Log out?"
+        description="Are you sure you want to log out of your account?"
+        confirmLabel="Log out"
+        confirmingLabel="Logging out…"
+        cancelLabel="Stay signed in"
+        isConfirming={logoutMutation.isPending}
+        onConfirm={confirmLogout}
+      />
     </header>
   );
 };
