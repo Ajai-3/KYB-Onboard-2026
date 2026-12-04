@@ -14,7 +14,7 @@ app.get("/health", (_req, res) => {
   sendResponse(res, HttpStatus.OK, "Server is healthy", { status: "ok" });
 });
 
-app.use("/api/v1/user/auth", authRouter);
+app.use("/api/v1/auth", authRouter);
 
 app.use(errorHandler);
 

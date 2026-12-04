@@ -11,4 +11,6 @@ router.post("/register", authController.register);
 router.post("/verify", authController.verify);
 router.post("/logout", authController.logout);
 
+router.post("/auth/refresh", authController.refreshToken);
+
 export default router;

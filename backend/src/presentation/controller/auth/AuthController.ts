@@ -5,14 +5,18 @@ import type {
   LoginDTO,
   LogoutDTO,
   RegisterDTO,
+  RefreshTokenDTO,
   VerifyDTO,
 } from "../../../applications/interface/dto/auth/AuthDTO.js";
 import type ILoginUseCase from "../../../applications/interface/usecase/auth/ILoginUseCase.js";
 import type ILogoutUseCase from "../../../applications/interface/usecase/auth/ILogoutUseCase.js";
 import type IRegisterUseCase from "../../../applications/interface/usecase/auth/IRegisterUseCase.js";
+import type IRefreshTokenUseCase from "../../../applications/interface/usecase/auth/IRefreshTokenUseCase.js";
 import type IVerifyUseCase from "../../../applications/interface/usecase/auth/IVerifyUseCase.js";
+import { UnauthorizedError } from "../../../domain/error/UnauthorizedError.js";
 import { TYPES } from "../../../infrastructure/invercify/types.js";
 import { HttpStatus } from "../../../shared/constants/HttpStatus.js";
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { sendResponse } from "../../../shared/utils/apiResponse.js";
 import {
   removeCookie,
@@ -37,12 +41,15 @@ export class AuthController implements IAuthController {
 
     @inject(TYPES.ILogoutUseCase)
     private readonly _logoutUseCase: ILogoutUseCase,
+
+    @inject(TYPES.IRefreshTokenUseCase)
+    private readonly _refreshTokenUseCase: IRefreshTokenUseCase,
   ) {}
 
   //# ================================================================================================================
   //# USER LOGIN
   //# ================================================================================================================
-  //# POST /api/v1/user/auth/login
+  //# POST /api/v1/auth/login
   //# Request body: { email, password }
   //# This controller allows the user to login to their account
   //# ================================================================================================================
@@ -74,7 +81,7 @@ export class AuthController implements IAuthController {
   //# ================================================================================================================
   //# USER REGISTER
   //# ================================================================================================================
-  //# POST /api/v1/user/auth/register
+  //# POST /api/v1/auth/register
   //# Request body: { name, email, password }
   //# This controller allows a new user to register an account
   //# ================================================================================================================
@@ -100,7 +107,7 @@ export class AuthController implements IAuthController {
   //# ================================================================================================================
   //# VERIFY USER
   //# ================================================================================================================
-  //# POST /api/v1/user/auth/verify
+  //# POST /api/v1/auth/verify
   //# Request query: { token }
   //# This controller verifies the user's account
   //# ================================================================================================================
@@ -128,7 +135,7 @@ export class AuthController implements IAuthController {
   //# ================================================================================================================
   //# USER LOGOUT
   //# ================================================================================================================
-  //# POST /api/v1/user/auth/logout
+  //# POST /api/v1/auth/logout
   //# This controller logs out the authenticated user
   //# ================================================================================================================
 
@@ -146,6 +153,35 @@ export class AuthController implements IAuthController {
       removeCookie(res, "refresh_token");
 
       sendResponse(res, HttpStatus.OK, "Logout Successful", {});
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  //# ================================================================================================================
+  //# USER REFRESH TOKEN
+  //# ================================================================================================================
+  //# POST /api/v1/auth/refresh
+  //# This controller give new access token
+  //# ================================================================================================================
+
+  refreshToken = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const refreshToken = req.cookies?.refresh_token as string | undefined;
+      if (!refreshToken) {
+        throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED);
+      }
+
+      const dto: RefreshTokenDTO = { refreshToken };
+      const result = await this._refreshTokenUseCase.execute(dto);
+
+      sendResponse(res, HttpStatus.OK, "Access Token Refreshed", {
+        ...result,
+      });
     } catch (error) {
       next(error);
     }
