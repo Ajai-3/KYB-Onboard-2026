@@ -1,0 +1,153 @@
+import type { NextFunction, Request, Response } from "express";
+import { inject, injectable } from "inversify";
+
+import type {
+  LoginDTO,
+  LogoutDTO,
+  RegisterDTO,
+  VerifyDTO,
+} from "../../../applications/interface/dto/auth/AuthDTO.js";
+import type ILoginUseCase from "../../../applications/interface/usecase/auth/ILoginUseCase.js";
+import type ILogoutUseCase from "../../../applications/interface/usecase/auth/ILogoutUseCase.js";
+import type IRegisterUseCase from "../../../applications/interface/usecase/auth/IRegisterUseCase.js";
+import type IVerifyUseCase from "../../../applications/interface/usecase/auth/IVerifyUseCase.js";
+import { TYPES } from "../../../infrastructure/invercify/types.js";
+import { HttpStatus } from "../../../shared/constants/HttpStatus.js";
+import { sendResponse } from "../../../shared/utils/apiResponse.js";
+import {
+  removeCookie,
+  setCookie,
+} from "../../../shared/utils/cookieHelpper.js";
+import { validateWithZod } from "../../../shared/utils/zodValidator.js";
+import { loginSchema, registerSchema } from "../../../shared/validators/auth/authSchema.js";
+import { verifySchema } from "../../../shared/validators/auth/verifySchema.js";
+import type { IAuthController } from "../../interface/auth/IAuthController.js";
+
+@injectable()
+export class AuthController implements IAuthController {
+  constructor(
+    @inject(TYPES.ILoginUseCase)
+    private readonly _loginUseCase: ILoginUseCase,
+
+    @inject(TYPES.IRegisterUseCase)
+    private readonly _registerUseCase: IRegisterUseCase,
+
+    @inject(TYPES.IVerifyUseCase)
+    private readonly _verifyUseCase: IVerifyUseCase,
+
+    @inject(TYPES.ILogoutUseCase)
+    private readonly _logoutUseCase: ILogoutUseCase,
+  ) {}
+
+  //# ================================================================================================================
+  //# USER LOGIN
+  //# ================================================================================================================
+  //# POST /api/v1/user/auth/login
+  //# Request body: { email, password }
+  //# This controller allows the user to login to their account
+  //# ================================================================================================================
+
+  login = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const dto: LoginDTO = validateWithZod(loginSchema, req.body);
+
+      const { user, accessToken, refreshToken } =
+        await this._loginUseCase.execute(dto);
+
+      if (refreshToken) {
+        setCookie(res, refreshToken, "refresh_token");
+      }
+
+      sendResponse(res, HttpStatus.OK, "Login Successful", {
+        user,
+        accessToken,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  //# ================================================================================================================
+  //# USER REGISTER
+  //# ================================================================================================================
+  //# POST /api/v1/user/auth/register
+  //# Request body: { name, email, password }
+  //# This controller allows a new user to register an account
+  //# ================================================================================================================
+
+  register = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const dto: RegisterDTO = validateWithZod(registerSchema, req.body);
+
+      const result = await this._registerUseCase.execute(dto);
+
+      sendResponse(res, HttpStatus.CREATED, "Registration Successful", {
+        ...result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  //# ================================================================================================================
+  //# VERIFY USER
+  //# ================================================================================================================
+  //# POST /api/v1/user/auth/verify
+  //# Request query: { token }
+  //# This controller verifies the user's account
+  //# ================================================================================================================
+
+  verify = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const dto: VerifyDTO = validateWithZod(verifySchema, {
+        token: req.query.token,
+      });
+
+      const result = await this._verifyUseCase.execute(dto);
+
+      sendResponse(res, HttpStatus.OK, "Account Verification Successful", {
+        ...result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  //# ================================================================================================================
+  //# USER LOGOUT
+  //# ================================================================================================================
+  //# POST /api/v1/user/auth/logout
+  //# This controller logs out the authenticated user
+  //# ================================================================================================================
+
+  logout = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const refreshToken = req.cookies?.refresh_token as string | undefined;
+
+      const dto: LogoutDTO = { refreshToken };
+      await this._logoutUseCase.execute(dto);
+
+      removeCookie(res, "refresh_token");
+
+      sendResponse(res, HttpStatus.OK, "Logout Successful", {});
+    } catch (error) {
+      next(error);
+    }
+  };
+}
