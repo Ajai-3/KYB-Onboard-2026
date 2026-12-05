@@ -7,3 +7,12 @@ services:
       - ./backend/.env
     ports:
       - "5000:5000"
+  worker:
+    build: ./backend
+    container_name: kyb-onboard-worker
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    command: ["node", "dist/src/worker.js"]
+    depends_on:
+      - backend

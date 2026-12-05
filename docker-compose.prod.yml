@@ -7,3 +7,12 @@ services:
       - .env
     ports:
       - "5000:5000"
+  worker:
+    image: ${DOCKERHUB_USERNAME}/kyb-onboard-backend:latest
+    container_name: kyb-onboard-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    command: ["node", "dist/src/worker.js"]
+    depends_on:
+      - backend
