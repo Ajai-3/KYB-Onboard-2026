@@ -9,13 +9,12 @@ import type { IBusinessApplicationController } from "../interface/kyb/IBusinessA
 const router = Router();
 const controller = container.get<IBusinessApplicationController>(TYPES.IBusinessApplicationController);
 
-router.use(authMiddleware(ROLE.USER));
-router.post(API_ROUTES.ROOT, controller.createDraft);
-router.get(API_ROUTES.ROOT, controller.listOwned);
-router.get(API_ROUTES.APPLICATION.BY_ID, controller.getOwned);
-router.patch(API_ROUTES.APPLICATION.BY_ID, controller.updateDraft);
-router.post(API_ROUTES.APPLICATION.UPLOAD_URL, controller.issueUploadUrl);
-router.post(API_ROUTES.APPLICATION.UPLOAD_COMPLETE, controller.completeUpload);
-router.post(API_ROUTES.APPLICATION.SUBMIT, controller.submit);
+router.post(API_ROUTES.ROOT, authMiddleware(ROLE.USER), controller.createDraft);
+router.get(API_ROUTES.ROOT, authMiddleware(ROLE.USER), controller.listOwned);
+router.get(API_ROUTES.APPLICATION.BY_ID, authMiddleware(ROLE.USER), controller.getOwned);
+router.patch(API_ROUTES.APPLICATION.BY_ID, authMiddleware(ROLE.USER), controller.updateDraft);
+router.post(API_ROUTES.APPLICATION.UPLOAD_URL, authMiddleware(ROLE.USER), controller.issueUploadUrl);
+router.post(API_ROUTES.APPLICATION.UPLOAD_COMPLETE, authMiddleware(ROLE.USER), controller.completeUpload);
+router.post(API_ROUTES.APPLICATION.SUBMIT, authMiddleware(ROLE.USER), controller.submit);
 
 export default router;

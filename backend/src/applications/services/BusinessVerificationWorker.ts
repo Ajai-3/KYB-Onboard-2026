@@ -10,9 +10,10 @@ import type { IDocumentTextExtractor } from "../interface/services/IDocumentText
 import type { IAiBusinessReviewService } from "../interface/services/IAiBusinessReviewService.js";
 import { extractBusinessFields } from "./extractBusinessFields.js";
 import { env } from "../../infrastructure/config/env.js";
+import type { IBusinessVerificationWorker } from "../interface/services/IBusinessVerificationWorker.js";
 
 @injectable()
-export class BusinessVerificationWorker {
+export class BusinessVerificationWorker implements IBusinessVerificationWorker {
   constructor(
     @inject(TYPES.IBusinessApplicationRepository)
     private readonly repository: IBusinessApplicationRepository,

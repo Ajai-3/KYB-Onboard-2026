@@ -9,10 +9,9 @@ import type { IAdminBusinessReviewController } from "../interface/kyb/IAdminBusi
 const router = Router();
 const controller = container.get<IAdminBusinessReviewController>(TYPES.IAdminBusinessReviewController);
 
-router.use(authMiddleware(ROLE.ADMIN));
-router.get(API_ROUTES.ROOT, controller.list);
-router.get(API_ROUTES.APPLICATION.BY_ID, controller.get);
-router.post(API_ROUTES.APPLICATION.DECISION, controller.decide);
-router.post(API_ROUTES.APPLICATION.RETRY, controller.retry);
+router.get(API_ROUTES.ROOT, authMiddleware(ROLE.ADMIN), controller.list);
+router.get(API_ROUTES.APPLICATION.BY_ID, authMiddleware(ROLE.ADMIN), controller.get);
+router.post(API_ROUTES.APPLICATION.DECISION, authMiddleware(ROLE.ADMIN), controller.decide);
+router.post(API_ROUTES.APPLICATION.RETRY, authMiddleware(ROLE.ADMIN), controller.retry);
 
 export default router;

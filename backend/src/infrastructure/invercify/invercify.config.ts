@@ -21,8 +21,14 @@ import { BusinessApplicationRepository } from "../repositories/BusinessApplicati
 import type IRegisterUseCase from "../../applications/interface/usecase/auth/IRegisterUseCase.js";
 import { BusinessVerificationWorker } from "../../applications/services/BusinessVerificationWorker.js";
 import type IRefreshTokenUseCase from "../../applications/interface/usecase/auth/IRefreshTokenUseCase.js";
-import { AdminBusinessReviewUseCase } from "../../applications/usercase/kyb/AdminBusinessReviewUseCase.js";
-import { BusinessApplicationUseCase } from "../../applications/usercase/kyb/BusinessApplicationUseCase.js";
+import { CreateBusinessApplicationDraftUseCase } from "../../applications/usercase/kyb/CreateBusinessApplicationDraftUseCase.js";
+import { UpdateBusinessApplicationDraftUseCase } from "../../applications/usercase/kyb/UpdateBusinessApplicationDraftUseCase.js";
+import { ListOwnedBusinessApplicationsUseCase } from "../../applications/usercase/kyb/ListOwnedBusinessApplicationsUseCase.js";
+import { GetOwnedBusinessApplicationUseCase } from "../../applications/usercase/kyb/GetOwnedBusinessApplicationUseCase.js";
+import { ListAdminBusinessApplicationsUseCase } from "../../applications/usercase/kyb/ListAdminBusinessApplicationsUseCase.js";
+import { GetAdminBusinessApplicationUseCase } from "../../applications/usercase/kyb/GetAdminBusinessApplicationUseCase.js";
+import { DecideAdminBusinessApplicationUseCase } from "../../applications/usercase/kyb/DecideAdminBusinessApplicationUseCase.js";
+import { RetryAdminBusinessApplicationVerificationUseCase } from "../../applications/usercase/kyb/RetryAdminBusinessApplicationVerificationUseCase.js";
 import type { IObjectStorageService } from "../../applications/interface/services/IObjectStorageService.js";
 import type { IDocumentTextExtractor } from "../../applications/interface/services/IDocumentTextExtractor.js";
 import { IssueApplicationUploadUseCase } from "../../applications/usercase/kyb/IssueApplicationUploadUseCase.js";
@@ -35,8 +41,14 @@ import { SubmitBusinessApplicationUseCase } from "../../applications/usercase/ky
 import type { IBusinessVerificationWorker } from "../../applications/interface/services/IBusinessVerificationWorker.js";
 import type { IBusinessApplicationController } from "../../presentation/interface/kyb/IBusinessApplicationController.js";
 import type { IAdminBusinessReviewController } from "../../presentation/interface/kyb/IAdminBusinessReviewController.js";
-import type { IBusinessApplicationUseCase } from "../../applications/interface/usecase/kyb/IBusinessApplicationUseCase.js";
-import type { IAdminBusinessReviewUseCase } from "../../applications/interface/usecase/kyb/IAdminBusinessReviewUseCase.js";
+import type { ICreateBusinessApplicationDraftUseCase } from "../../applications/interface/usecase/kyb/ICreateBusinessApplicationDraftUseCase.js";
+import type { IUpdateBusinessApplicationDraftUseCase } from "../../applications/interface/usecase/kyb/IUpdateBusinessApplicationDraftUseCase.js";
+import type { IListOwnedBusinessApplicationsUseCase } from "../../applications/interface/usecase/kyb/IListOwnedBusinessApplicationsUseCase.js";
+import type { IGetOwnedBusinessApplicationUseCase } from "../../applications/interface/usecase/kyb/IGetOwnedBusinessApplicationUseCase.js";
+import type { IListAdminBusinessApplicationsUseCase } from "../../applications/interface/usecase/kyb/IListAdminBusinessApplicationsUseCase.js";
+import type { IGetAdminBusinessApplicationUseCase } from "../../applications/interface/usecase/kyb/IGetAdminBusinessApplicationUseCase.js";
+import type { IDecideAdminBusinessApplicationUseCase } from "../../applications/interface/usecase/kyb/IDecideAdminBusinessApplicationUseCase.js";
+import type { IRetryAdminBusinessApplicationVerificationUseCase } from "../../applications/interface/usecase/kyb/IRetryAdminBusinessApplicationVerificationUseCase.js";
 import type { IIssueApplicationUploadUseCase } from "../../applications/interface/usecase/kyb/IIssueApplicationUploadUseCase.js";
 import type { ICompleteApplicationUploadUseCase } from "../../applications/interface/usecase/kyb/ICompleteApplicationUploadUseCase.js";
 import type { ISubmitBusinessApplicationUseCase } from "../../applications/interface/usecase/kyb/ISubmitBusinessApplicationUseCase.js";
@@ -90,8 +102,20 @@ container
   .to(S3ObjectStorageService)
   .inSingletonScope();
 container
-  .bind<IBusinessApplicationUseCase>(TYPES.IBusinessApplicationUseCase)
-  .to(BusinessApplicationUseCase)
+  .bind<ICreateBusinessApplicationDraftUseCase>(TYPES.ICreateBusinessApplicationDraftUseCase)
+  .to(CreateBusinessApplicationDraftUseCase)
+  .inSingletonScope();
+container
+  .bind<IUpdateBusinessApplicationDraftUseCase>(TYPES.IUpdateBusinessApplicationDraftUseCase)
+  .to(UpdateBusinessApplicationDraftUseCase)
+  .inSingletonScope();
+container
+  .bind<IListOwnedBusinessApplicationsUseCase>(TYPES.IListOwnedBusinessApplicationsUseCase)
+  .to(ListOwnedBusinessApplicationsUseCase)
+  .inSingletonScope();
+container
+  .bind<IGetOwnedBusinessApplicationUseCase>(TYPES.IGetOwnedBusinessApplicationUseCase)
+  .to(GetOwnedBusinessApplicationUseCase)
   .inSingletonScope();
 container
   .bind<IIssueApplicationUploadUseCase>(TYPES.IIssueApplicationUploadUseCase)
@@ -106,8 +130,20 @@ container
   .to(SubmitBusinessApplicationUseCase)
   .inSingletonScope();
 container
-  .bind<IAdminBusinessReviewUseCase>(TYPES.IAdminBusinessReviewUseCase)
-  .to(AdminBusinessReviewUseCase)
+  .bind<IListAdminBusinessApplicationsUseCase>(TYPES.IListAdminBusinessApplicationsUseCase)
+  .to(ListAdminBusinessApplicationsUseCase)
+  .inSingletonScope();
+container
+  .bind<IGetAdminBusinessApplicationUseCase>(TYPES.IGetAdminBusinessApplicationUseCase)
+  .to(GetAdminBusinessApplicationUseCase)
+  .inSingletonScope();
+container
+  .bind<IDecideAdminBusinessApplicationUseCase>(TYPES.IDecideAdminBusinessApplicationUseCase)
+  .to(DecideAdminBusinessApplicationUseCase)
+  .inSingletonScope();
+container
+  .bind<IRetryAdminBusinessApplicationVerificationUseCase>(TYPES.IRetryAdminBusinessApplicationVerificationUseCase)
+  .to(RetryAdminBusinessApplicationVerificationUseCase)
   .inSingletonScope();
 container
   .bind<IBusinessApplicationController>(TYPES.IBusinessApplicationController)
