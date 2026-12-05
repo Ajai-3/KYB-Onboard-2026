@@ -1,0 +1,1433 @@
+[
+  {
+    "id": "table.ApplicationDecision",
+    "label": "Create table \"ApplicationDecision\"",
+    "summary": "Creates table \"ApplicationDecision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ApplicationDecision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ApplicationDecision\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDecision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ApplicationDecision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ApplicationDecision\"",
+        "sql": "CREATE TABLE \"public\".\"ApplicationDecision\" (\n  \"applicationId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"outcome\" text NOT NULL,\n  \"reviewerId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ApplicationDecision_outcome_check_e830b380\" CHECK (\"outcome\" IN ('APPROVED', 'REJECTED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ApplicationDecision\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDecision\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ApplicationDecision\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ApplicationDocument",
+    "label": "Create table \"ApplicationDocument\"",
+    "summary": "Creates table \"ApplicationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ApplicationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ApplicationDocument\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ApplicationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ApplicationDocument\"",
+        "sql": "CREATE TABLE \"public\".\"ApplicationDocument\" (\n  \"applicationId\" text NOT NULL,\n  \"checksum\" text,\n  \"contentType\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"isCurrent\" bool DEFAULT false NOT NULL,\n  \"objectKey\" text NOT NULL,\n  \"originalFileName\" text NOT NULL,\n  \"sizeBytes\" int4 NOT NULL,\n  \"status\" text DEFAULT 'PENDING_UPLOAD' NOT NULL,\n  \"verifiedAt\" timestamptz(3),\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ApplicationDocument_status_check_411a8a38\" CHECK (\"status\" IN ('PENDING_UPLOAD', 'READY', 'REJECTED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ApplicationDocument\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDocument\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ApplicationDocument\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ApplicationReview",
+    "label": "Create table \"ApplicationReview\"",
+    "summary": "Creates table \"ApplicationReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ApplicationReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ApplicationReview\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationReview\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ApplicationReview\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ApplicationReview\"",
+        "sql": "CREATE TABLE \"public\".\"ApplicationReview\" (\n  \"aiFindings\" jsonb NOT NULL,\n  \"applicationId\" text NOT NULL,\n  \"comparisons\" jsonb NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"extractedFields\" jsonb NOT NULL,\n  \"extractedText\" text NOT NULL,\n  \"geminiModel\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"ocrEngine\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ApplicationReview\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationReview\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ApplicationReview\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ApplicationStatusEvent",
+    "label": "Create table \"ApplicationStatusEvent\"",
+    "summary": "Creates table \"ApplicationStatusEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ApplicationStatusEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ApplicationStatusEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationStatusEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ApplicationStatusEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ApplicationStatusEvent\"",
+        "sql": "CREATE TABLE \"public\".\"ApplicationStatusEvent\" (\n  \"actorUserId\" int4,\n  \"applicationId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"status\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ApplicationStatusEvent_status_check_9bd49ebd\" CHECK (\"status\" IN ('DRAFT', 'SUBMITTED', 'PROCESSING', 'AI_REVIEWED', 'APPROVED', 'REJECTED', 'PROCESSING_FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ApplicationStatusEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationStatusEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ApplicationStatusEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.BusinessApplication",
+    "label": "Create table \"BusinessApplication\"",
+    "summary": "Creates table \"BusinessApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "BusinessApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BusinessApplication\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BusinessApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BusinessApplication\"",
+        "sql": "CREATE TABLE \"public\".\"BusinessApplication\" (\n  \"businessName\" text NOT NULL,\n  \"contactEmail\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"ownerId\" int4 NOT NULL,\n  \"ownerName\" text NOT NULL,\n  \"registrationExpiry\" text NOT NULL,\n  \"registrationNumber\" text NOT NULL,\n  \"revision\" int4 DEFAULT 1 NOT NULL,\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"submittedAt\" timestamptz(3),\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"BusinessApplication_status_check_9bd49ebd\" CHECK (\"status\" IN ('DRAFT', 'SUBMITTED', 'PROCESSING', 'AI_REVIEWED', 'APPROVED', 'REJECTED', 'PROCESSING_FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BusinessApplication\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessApplication\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BusinessApplication\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.OutboxEvent",
+    "label": "Create table \"OutboxEvent\"",
+    "summary": "Creates table \"OutboxEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "OutboxEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"OutboxEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"OutboxEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"OutboxEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"OutboxEvent\"",
+        "sql": "CREATE TABLE \"public\".\"OutboxEvent\" (\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"availableAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"eventType\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"lastError\" text,\n  \"payload\" jsonb NOT NULL,\n  \"publishedAt\" timestamptz(3),\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"OutboxEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"OutboxEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"OutboxEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.VerificationJob",
+    "label": "Create table \"VerificationJob\"",
+    "summary": "Creates table \"VerificationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "VerificationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"VerificationJob\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VerificationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"VerificationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"VerificationJob\"",
+        "sql": "CREATE TABLE \"public\".\"VerificationJob\" (\n  \"applicationId\" text NOT NULL,\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"id\" text NOT NULL,\n  \"lastErrorCode\" text,\n  \"status\" text DEFAULT 'QUEUED' NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"VerificationJob_status_check_221b8aea\" CHECK (\"status\" IN ('QUEUED', 'PROCESSING', 'COMPLETED', 'FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"VerificationJob\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"VerificationJob\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"VerificationJob\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.ApplicationDecision.ApplicationDecision_applicationId_key",
+    "label": "Add unique constraint on \"ApplicationDecision\" (applicationId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ApplicationDecision_applicationId_key",
+        "table": "ApplicationDecision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApplicationDecision_applicationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApplicationDecision_applicationId_key",
+          "public",
+          "\"public\".\"ApplicationDecision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApplicationDecision_applicationId_key\" on \"ApplicationDecision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ApplicationDecision_applicationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ApplicationDecision\" ADD CONSTRAINT \"ApplicationDecision_applicationId_key\" UNIQUE (\"applicationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ApplicationDecision_applicationId_key\" exists on (applicationId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ApplicationDecision_applicationId_key",
+          "public",
+          "\"public\".\"ApplicationDecision\"",
+          "u",
+          "[\"applicationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ApplicationDocument.ApplicationDocument_objectKey_key",
+    "label": "Add unique constraint on \"ApplicationDocument\" (objectKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ApplicationDocument_objectKey_key",
+        "table": "ApplicationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApplicationDocument_objectKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApplicationDocument_objectKey_key",
+          "public",
+          "\"public\".\"ApplicationDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApplicationDocument_objectKey_key\" on \"ApplicationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ApplicationDocument_objectKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"ApplicationDocument\" ADD CONSTRAINT \"ApplicationDocument_objectKey_key\" UNIQUE (\"objectKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ApplicationDocument_objectKey_key\" exists on (objectKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ApplicationDocument_objectKey_key",
+          "public",
+          "\"public\".\"ApplicationDocument\"",
+          "u",
+          "[\"objectKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ApplicationReview.ApplicationReview_applicationId_key",
+    "label": "Add unique constraint on \"ApplicationReview\" (applicationId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ApplicationReview_applicationId_key",
+        "table": "ApplicationReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApplicationReview_applicationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApplicationReview_applicationId_key",
+          "public",
+          "\"public\".\"ApplicationReview\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApplicationReview_applicationId_key\" on \"ApplicationReview\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ApplicationReview_applicationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ApplicationReview\" ADD CONSTRAINT \"ApplicationReview_applicationId_key\" UNIQUE (\"applicationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ApplicationReview_applicationId_key\" exists on (applicationId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ApplicationReview_applicationId_key",
+          "public",
+          "\"public\".\"ApplicationReview\"",
+          "u",
+          "[\"applicationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.VerificationJob.VerificationJob_applicationId_key",
+    "label": "Add unique constraint on \"VerificationJob\" (applicationId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "VerificationJob_applicationId_key",
+        "table": "VerificationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"VerificationJob_applicationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VerificationJob_applicationId_key",
+          "public",
+          "\"public\".\"VerificationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"VerificationJob_applicationId_key\" on \"VerificationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"VerificationJob_applicationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"VerificationJob\" ADD CONSTRAINT \"VerificationJob_applicationId_key\" UNIQUE (\"applicationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"VerificationJob_applicationId_key\" exists on (applicationId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "VerificationJob_applicationId_key",
+          "public",
+          "\"public\".\"VerificationJob\"",
+          "u",
+          "[\"applicationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApplicationDecision.ApplicationDecision_reviewerId_idx_25a27b4e",
+    "label": "Create index \"ApplicationDecision_reviewerId_idx_25a27b4e\" on \"ApplicationDecision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApplicationDecision_reviewerId_idx_25a27b4e",
+        "table": "ApplicationDecision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApplicationDecision_reviewerId_idx_25a27b4e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDecision_reviewerId_idx_25a27b4e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApplicationDecision_reviewerId_idx_25a27b4e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApplicationDecision_reviewerId_idx_25a27b4e\"",
+        "sql": "CREATE INDEX \"ApplicationDecision_reviewerId_idx_25a27b4e\" ON \"public\".\"ApplicationDecision\" (\"reviewerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApplicationDecision_reviewerId_idx_25a27b4e\" exists on \"ApplicationDecision\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDecision_reviewerId_idx_25a27b4e\"",
+          "i",
+          "I",
+          "\"public\".\"ApplicationDecision\"",
+          "btree",
+          "[\"reviewerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApplicationDocument.ApplicationDocument_applicationId_idx_8158f91a",
+    "label": "Create index \"ApplicationDocument_applicationId_idx_8158f91a\" on \"ApplicationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApplicationDocument_applicationId_idx_8158f91a",
+        "table": "ApplicationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApplicationDocument_applicationId_idx_8158f91a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDocument_applicationId_idx_8158f91a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApplicationDocument_applicationId_idx_8158f91a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApplicationDocument_applicationId_idx_8158f91a\"",
+        "sql": "CREATE INDEX \"ApplicationDocument_applicationId_idx_8158f91a\" ON \"public\".\"ApplicationDocument\" (\"applicationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApplicationDocument_applicationId_idx_8158f91a\" exists on \"ApplicationDocument\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDocument_applicationId_idx_8158f91a\"",
+          "i",
+          "I",
+          "\"public\".\"ApplicationDocument\"",
+          "btree",
+          "[\"applicationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApplicationDocument.ApplicationDocument_applicationId_isCurrent_idx_b44503c2",
+    "label": "Create index \"ApplicationDocument_applicationId_isCurrent_idx_b44503c2\" on \"ApplicationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApplicationDocument_applicationId_isCurrent_idx_b44503c2",
+        "table": "ApplicationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApplicationDocument_applicationId_isCurrent_idx_b44503c2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDocument_applicationId_isCurrent_idx_b44503c2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApplicationDocument_applicationId_isCurrent_idx_b44503c2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApplicationDocument_applicationId_isCurrent_idx_b44503c2\"",
+        "sql": "CREATE INDEX \"ApplicationDocument_applicationId_isCurrent_idx_b44503c2\" ON \"public\".\"ApplicationDocument\" (\"applicationId\", \"isCurrent\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApplicationDocument_applicationId_isCurrent_idx_b44503c2\" exists on \"ApplicationDocument\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationDocument_applicationId_isCurrent_idx_b44503c2\"",
+          "i",
+          "I",
+          "\"public\".\"ApplicationDocument\"",
+          "btree",
+          "[\"applicationId\",\"isCurrent\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApplicationStatusEvent.ApplicationStatusEvent_actorUserId_idx_96dac96c",
+    "label": "Create index \"ApplicationStatusEvent_actorUserId_idx_96dac96c\" on \"ApplicationStatusEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApplicationStatusEvent_actorUserId_idx_96dac96c",
+        "table": "ApplicationStatusEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApplicationStatusEvent_actorUserId_idx_96dac96c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationStatusEvent_actorUserId_idx_96dac96c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApplicationStatusEvent_actorUserId_idx_96dac96c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApplicationStatusEvent_actorUserId_idx_96dac96c\"",
+        "sql": "CREATE INDEX \"ApplicationStatusEvent_actorUserId_idx_96dac96c\" ON \"public\".\"ApplicationStatusEvent\" (\"actorUserId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApplicationStatusEvent_actorUserId_idx_96dac96c\" exists on \"ApplicationStatusEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationStatusEvent_actorUserId_idx_96dac96c\"",
+          "i",
+          "I",
+          "\"public\".\"ApplicationStatusEvent\"",
+          "btree",
+          "[\"actorUserId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApplicationStatusEvent.ApplicationStatusEvent_applicationId_createdAt_idx_9384a092",
+    "label": "Create index \"ApplicationStatusEvent_applicationId_createdAt_idx_9384a092\" on \"ApplicationStatusEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApplicationStatusEvent_applicationId_createdAt_idx_9384a092",
+        "table": "ApplicationStatusEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApplicationStatusEvent_applicationId_createdAt_idx_9384a092\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationStatusEvent_applicationId_createdAt_idx_9384a092\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApplicationStatusEvent_applicationId_createdAt_idx_9384a092\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApplicationStatusEvent_applicationId_createdAt_idx_9384a092\"",
+        "sql": "CREATE INDEX \"ApplicationStatusEvent_applicationId_createdAt_idx_9384a092\" ON \"public\".\"ApplicationStatusEvent\" (\"applicationId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApplicationStatusEvent_applicationId_createdAt_idx_9384a092\" exists on \"ApplicationStatusEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationStatusEvent_applicationId_createdAt_idx_9384a092\"",
+          "i",
+          "I",
+          "\"public\".\"ApplicationStatusEvent\"",
+          "btree",
+          "[\"applicationId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApplicationStatusEvent.ApplicationStatusEvent_applicationId_idx_8158f91a",
+    "label": "Create index \"ApplicationStatusEvent_applicationId_idx_8158f91a\" on \"ApplicationStatusEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApplicationStatusEvent_applicationId_idx_8158f91a",
+        "table": "ApplicationStatusEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApplicationStatusEvent_applicationId_idx_8158f91a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationStatusEvent_applicationId_idx_8158f91a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApplicationStatusEvent_applicationId_idx_8158f91a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApplicationStatusEvent_applicationId_idx_8158f91a\"",
+        "sql": "CREATE INDEX \"ApplicationStatusEvent_applicationId_idx_8158f91a\" ON \"public\".\"ApplicationStatusEvent\" (\"applicationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApplicationStatusEvent_applicationId_idx_8158f91a\" exists on \"ApplicationStatusEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApplicationStatusEvent_applicationId_idx_8158f91a\"",
+          "i",
+          "I",
+          "\"public\".\"ApplicationStatusEvent\"",
+          "btree",
+          "[\"applicationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BusinessApplication.BusinessApplication_ownerId_createdAt_idx_ffd2310a",
+    "label": "Create index \"BusinessApplication_ownerId_createdAt_idx_ffd2310a\" on \"BusinessApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BusinessApplication_ownerId_createdAt_idx_ffd2310a",
+        "table": "BusinessApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BusinessApplication_ownerId_createdAt_idx_ffd2310a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessApplication_ownerId_createdAt_idx_ffd2310a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BusinessApplication_ownerId_createdAt_idx_ffd2310a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BusinessApplication_ownerId_createdAt_idx_ffd2310a\"",
+        "sql": "CREATE INDEX \"BusinessApplication_ownerId_createdAt_idx_ffd2310a\" ON \"public\".\"BusinessApplication\" (\"ownerId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BusinessApplication_ownerId_createdAt_idx_ffd2310a\" exists on \"BusinessApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessApplication_ownerId_createdAt_idx_ffd2310a\"",
+          "i",
+          "I",
+          "\"public\".\"BusinessApplication\"",
+          "btree",
+          "[\"ownerId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BusinessApplication.BusinessApplication_ownerId_idx_e2d0c1ef",
+    "label": "Create index \"BusinessApplication_ownerId_idx_e2d0c1ef\" on \"BusinessApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BusinessApplication_ownerId_idx_e2d0c1ef",
+        "table": "BusinessApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BusinessApplication_ownerId_idx_e2d0c1ef\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessApplication_ownerId_idx_e2d0c1ef\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BusinessApplication_ownerId_idx_e2d0c1ef\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BusinessApplication_ownerId_idx_e2d0c1ef\"",
+        "sql": "CREATE INDEX \"BusinessApplication_ownerId_idx_e2d0c1ef\" ON \"public\".\"BusinessApplication\" (\"ownerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BusinessApplication_ownerId_idx_e2d0c1ef\" exists on \"BusinessApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessApplication_ownerId_idx_e2d0c1ef\"",
+          "i",
+          "I",
+          "\"public\".\"BusinessApplication\"",
+          "btree",
+          "[\"ownerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BusinessApplication.BusinessApplication_status_createdAt_idx_58610442",
+    "label": "Create index \"BusinessApplication_status_createdAt_idx_58610442\" on \"BusinessApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BusinessApplication_status_createdAt_idx_58610442",
+        "table": "BusinessApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BusinessApplication_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessApplication_status_createdAt_idx_58610442\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BusinessApplication_status_createdAt_idx_58610442\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BusinessApplication_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"BusinessApplication_status_createdAt_idx_58610442\" ON \"public\".\"BusinessApplication\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BusinessApplication_status_createdAt_idx_58610442\" exists on \"BusinessApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessApplication_status_createdAt_idx_58610442\"",
+          "i",
+          "I",
+          "\"public\".\"BusinessApplication\"",
+          "btree",
+          "[\"status\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.OutboxEvent.OutboxEvent_publishedAt_availableAt_idx_058776a6",
+    "label": "Create index \"OutboxEvent_publishedAt_availableAt_idx_058776a6\" on \"OutboxEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "OutboxEvent_publishedAt_availableAt_idx_058776a6",
+        "table": "OutboxEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"OutboxEvent_publishedAt_availableAt_idx_058776a6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"OutboxEvent_publishedAt_availableAt_idx_058776a6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"OutboxEvent_publishedAt_availableAt_idx_058776a6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"OutboxEvent_publishedAt_availableAt_idx_058776a6\"",
+        "sql": "CREATE INDEX \"OutboxEvent_publishedAt_availableAt_idx_058776a6\" ON \"public\".\"OutboxEvent\" (\"publishedAt\", \"availableAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"OutboxEvent_publishedAt_availableAt_idx_058776a6\" exists on \"OutboxEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"OutboxEvent_publishedAt_availableAt_idx_058776a6\"",
+          "i",
+          "I",
+          "\"public\".\"OutboxEvent\"",
+          "btree",
+          "[\"publishedAt\",\"availableAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApplicationDecision.ApplicationDecision_reviewerId_fkey",
+    "label": "Add foreign key \"ApplicationDecision_reviewerId_fkey\" on \"ApplicationDecision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApplicationDecision_reviewerId_fkey",
+        "table": "ApplicationDecision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApplicationDecision_reviewerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApplicationDecision_reviewerId_fkey",
+          "public",
+          "\"public\".\"ApplicationDecision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApplicationDecision_reviewerId_fkey\" on \"ApplicationDecision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApplicationDecision_reviewerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApplicationDecision\"\nADD CONSTRAINT \"ApplicationDecision_reviewerId_fkey\"\nFOREIGN KEY (\"reviewerId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApplicationDecision_reviewerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApplicationDecision_reviewerId_fkey",
+          "public",
+          "\"public\".\"ApplicationDecision\"",
+          "f",
+          "[\"reviewerId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApplicationDecision.ApplicationDecision_applicationId_fkey",
+    "label": "Add foreign key \"ApplicationDecision_applicationId_fkey\" on \"ApplicationDecision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApplicationDecision_applicationId_fkey",
+        "table": "ApplicationDecision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApplicationDecision_applicationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApplicationDecision_applicationId_fkey",
+          "public",
+          "\"public\".\"ApplicationDecision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApplicationDecision_applicationId_fkey\" on \"ApplicationDecision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApplicationDecision_applicationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApplicationDecision\"\nADD CONSTRAINT \"ApplicationDecision_applicationId_fkey\"\nFOREIGN KEY (\"applicationId\")\nREFERENCES \"public\".\"BusinessApplication\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApplicationDecision_applicationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApplicationDecision_applicationId_fkey",
+          "public",
+          "\"public\".\"ApplicationDecision\"",
+          "f",
+          "[\"applicationId\"]",
+          "\"public\".\"BusinessApplication\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApplicationDocument.ApplicationDocument_applicationId_fkey",
+    "label": "Add foreign key \"ApplicationDocument_applicationId_fkey\" on \"ApplicationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApplicationDocument_applicationId_fkey",
+        "table": "ApplicationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApplicationDocument_applicationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApplicationDocument_applicationId_fkey",
+          "public",
+          "\"public\".\"ApplicationDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApplicationDocument_applicationId_fkey\" on \"ApplicationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApplicationDocument_applicationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApplicationDocument\"\nADD CONSTRAINT \"ApplicationDocument_applicationId_fkey\"\nFOREIGN KEY (\"applicationId\")\nREFERENCES \"public\".\"BusinessApplication\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApplicationDocument_applicationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApplicationDocument_applicationId_fkey",
+          "public",
+          "\"public\".\"ApplicationDocument\"",
+          "f",
+          "[\"applicationId\"]",
+          "\"public\".\"BusinessApplication\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApplicationReview.ApplicationReview_applicationId_fkey",
+    "label": "Add foreign key \"ApplicationReview_applicationId_fkey\" on \"ApplicationReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApplicationReview_applicationId_fkey",
+        "table": "ApplicationReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApplicationReview_applicationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApplicationReview_applicationId_fkey",
+          "public",
+          "\"public\".\"ApplicationReview\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApplicationReview_applicationId_fkey\" on \"ApplicationReview\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApplicationReview_applicationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApplicationReview\"\nADD CONSTRAINT \"ApplicationReview_applicationId_fkey\"\nFOREIGN KEY (\"applicationId\")\nREFERENCES \"public\".\"BusinessApplication\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApplicationReview_applicationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApplicationReview_applicationId_fkey",
+          "public",
+          "\"public\".\"ApplicationReview\"",
+          "f",
+          "[\"applicationId\"]",
+          "\"public\".\"BusinessApplication\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApplicationStatusEvent.ApplicationStatusEvent_actorUserId_fkey",
+    "label": "Add foreign key \"ApplicationStatusEvent_actorUserId_fkey\" on \"ApplicationStatusEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApplicationStatusEvent_actorUserId_fkey",
+        "table": "ApplicationStatusEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApplicationStatusEvent_actorUserId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApplicationStatusEvent_actorUserId_fkey",
+          "public",
+          "\"public\".\"ApplicationStatusEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApplicationStatusEvent_actorUserId_fkey\" on \"ApplicationStatusEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApplicationStatusEvent_actorUserId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApplicationStatusEvent\"\nADD CONSTRAINT \"ApplicationStatusEvent_actorUserId_fkey\"\nFOREIGN KEY (\"actorUserId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApplicationStatusEvent_actorUserId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApplicationStatusEvent_actorUserId_fkey",
+          "public",
+          "\"public\".\"ApplicationStatusEvent\"",
+          "f",
+          "[\"actorUserId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApplicationStatusEvent.ApplicationStatusEvent_applicationId_fkey",
+    "label": "Add foreign key \"ApplicationStatusEvent_applicationId_fkey\" on \"ApplicationStatusEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApplicationStatusEvent_applicationId_fkey",
+        "table": "ApplicationStatusEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApplicationStatusEvent_applicationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApplicationStatusEvent_applicationId_fkey",
+          "public",
+          "\"public\".\"ApplicationStatusEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApplicationStatusEvent_applicationId_fkey\" on \"ApplicationStatusEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApplicationStatusEvent_applicationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApplicationStatusEvent\"\nADD CONSTRAINT \"ApplicationStatusEvent_applicationId_fkey\"\nFOREIGN KEY (\"applicationId\")\nREFERENCES \"public\".\"BusinessApplication\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApplicationStatusEvent_applicationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApplicationStatusEvent_applicationId_fkey",
+          "public",
+          "\"public\".\"ApplicationStatusEvent\"",
+          "f",
+          "[\"applicationId\"]",
+          "\"public\".\"BusinessApplication\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BusinessApplication.BusinessApplication_ownerId_fkey",
+    "label": "Add foreign key \"BusinessApplication_ownerId_fkey\" on \"BusinessApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BusinessApplication_ownerId_fkey",
+        "table": "BusinessApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BusinessApplication_ownerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BusinessApplication_ownerId_fkey",
+          "public",
+          "\"public\".\"BusinessApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"BusinessApplication_ownerId_fkey\" on \"BusinessApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BusinessApplication_ownerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BusinessApplication\"\nADD CONSTRAINT \"BusinessApplication_ownerId_fkey\"\nFOREIGN KEY (\"ownerId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BusinessApplication_ownerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "BusinessApplication_ownerId_fkey",
+          "public",
+          "\"public\".\"BusinessApplication\"",
+          "f",
+          "[\"ownerId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.VerificationJob.VerificationJob_applicationId_fkey",
+    "label": "Add foreign key \"VerificationJob_applicationId_fkey\" on \"VerificationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "VerificationJob_applicationId_fkey",
+        "table": "VerificationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"VerificationJob_applicationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "VerificationJob_applicationId_fkey",
+          "public",
+          "\"public\".\"VerificationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"VerificationJob_applicationId_fkey\" on \"VerificationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"VerificationJob_applicationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"VerificationJob\"\nADD CONSTRAINT \"VerificationJob_applicationId_fkey\"\nFOREIGN KEY (\"applicationId\")\nREFERENCES \"public\".\"BusinessApplication\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"VerificationJob_applicationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "VerificationJob_applicationId_fkey",
+          "public",
+          "\"public\".\"VerificationJob\"",
+          "f",
+          "[\"applicationId\"]",
+          "\"public\".\"BusinessApplication\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
