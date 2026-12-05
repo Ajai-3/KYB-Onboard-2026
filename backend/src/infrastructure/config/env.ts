@@ -25,7 +25,7 @@ export const env = {
   },
   kyb: {
     maxUploadBytes: Number(process.env.KYB_MAX_UPLOAD_BYTES || 5_000_000),
-    maxAttempts: Number(process.env.KYB_MAX_ATTEMPTS || 4),
+    maxAttempts: Number(process.env.PROCESSING_FAILED || 4),
     outboxPollIntervalMs: Number(process.env.KYB_OUTBOX_POLL_INTERVAL_MS || 1_000),
     queuePrefetch: Number(process.env.KYB_QUEUE_PREFETCH || 1),
     adminEmail: process.env.KYB_ADMIN_EMAIL || "",

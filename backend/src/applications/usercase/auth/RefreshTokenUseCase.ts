@@ -1,10 +1,10 @@
 import { inject, injectable } from "inversify";
-import { ForbiddenError } from "../../../domain/error/ForbiddenError.js";
-import { UnauthorizedError } from "../../../domain/error/UnauthorizedError.js";
-import { STATUS } from "../../../domain/types/user.types.js";
 import { toSafeUser } from "../../mappers/UserMapper.js";
+import { STATUS } from "../../../domain/types/user.types.js";
 import { TYPES } from "../../../infrastructure/invercify/types.js";
 import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
+import { ForbiddenError } from "../../../domain/error/ForbiddenError.js";
+import { UnauthorizedError } from "../../../domain/error/UnauthorizedError.js";
 import {
   generateAccessToken,
   verifyRefreshToken,

@@ -1,12 +1,12 @@
+import { tmpdir } from "node:os";
+import { promisify } from "node:util";
+import { env } from "../config/env.js";
+import { injectable } from "inversify";
+import { basename, join } from "node:path";
+import { createWorker } from "tesseract.js";
 import { execFile as execFileCallback } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
-import { promisify } from "node:util";
-import { createWorker } from "tesseract.js";
-import { injectable } from "inversify";
 import type { IDocumentTextExtractor } from "../../applications/interface/services/IDocumentTextExtractor.js";
-import { env } from "../config/env.js";
 
 const execFile = promisify(execFileCallback);
 const MAX_PDF_PAGES = 10;

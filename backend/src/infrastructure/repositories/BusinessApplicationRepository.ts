@@ -15,6 +15,8 @@ import {
   type DecisionOutcome,
   type ExtractedBusinessFields,
   type FieldComparison,
+  VERIFICATION_EVENT_TYPE,
+  type VerificationEventType,
 } from "../../domain/types/application.types.js";
 import type {
   BusinessApplicationRecord,
@@ -328,7 +330,7 @@ export class BusinessApplicationRepository
       });
       await tx.orm.public.OutboxEvent.create({
         id: randomUUID(),
-        eventType: "VERIFICATION_REQUESTED",
+        eventType: VERIFICATION_EVENT_TYPE.REQUESTED,
         payload: { jobId, applicationId },
         availableAt: now,
         lockedUntil: null,
@@ -475,7 +477,7 @@ export class BusinessApplicationRepository
         });
         await tx.orm.public.OutboxEvent.create({
           id: randomUUID(),
-          eventType: "VERIFICATION_REQUESTED",
+          eventType: VERIFICATION_EVENT_TYPE.REQUESTED,
           payload: { jobId, applicationId },
           availableAt: retryAt,
           lockedUntil: null,
@@ -505,7 +507,7 @@ export class BusinessApplicationRepository
       });
       await tx.orm.public.OutboxEvent.create({
         id: randomUUID(),
-        eventType: "VERIFICATION_DEAD_LETTER",
+        eventType: VERIFICATION_EVENT_TYPE.DEAD_LETTER,
         payload: { jobId, applicationId },
         availableAt: now,
         lockedUntil: null,
@@ -562,7 +564,7 @@ export class BusinessApplicationRepository
       });
       await tx.orm.public.OutboxEvent.create({
         id: randomUUID(),
-        eventType: "VERIFICATION_REQUESTED",
+        eventType: VERIFICATION_EVENT_TYPE.REQUESTED,
         payload: { jobId: job.id, applicationId },
         availableAt: now,
         lockedUntil: null,
@@ -622,7 +624,7 @@ export class BusinessApplicationRepository
 
   async claimOutboxEvent(): Promise<{
     id: string;
-    eventType: string;
+    eventType: VerificationEventType;
     payload: VerificationJobPayload;
     attempts: number;
   } | null> {
@@ -651,7 +653,7 @@ export class BusinessApplicationRepository
         });
         return {
           id: expiredLock.id,
-          eventType: expiredLock.eventType,
+          eventType: expiredLock.eventType as VerificationEventType,
           payload: outboxPayloadSchema.parse(expiredLock.payload),
           attempts: expiredLock.attempts + 1,
         };
@@ -663,7 +665,7 @@ export class BusinessApplicationRepository
       });
       return {
         id: event.id,
-        eventType: event.eventType,
+        eventType: event.eventType as VerificationEventType,
         payload: outboxPayloadSchema.parse(event.payload),
         attempts: event.attempts + 1,
       };

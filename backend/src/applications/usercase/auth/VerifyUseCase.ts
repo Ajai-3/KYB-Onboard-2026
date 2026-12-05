@@ -1,12 +1,14 @@
 import { inject, injectable } from "inversify";
 import { toSafeUser } from "../../mappers/UserMapper.js";
-import { BadRequestError } from "../../../domain/error/BadRequestError.js";
-import { ForbiddenError } from "../../../domain/error/ForbiddenError.js";
-import { NotFoundError } from "../../../domain/error/NotFoundError.js";
+import { STATUS } from "../../../domain/types/user.types.js";
 import type { UserEntity } from "../../../domain/entities/User.js";
-import type { IUserRepository } from "../../../domain/repositories/IUserRepository.js";
 import { TYPES } from "../../../infrastructure/invercify/types.js";
+import { NotFoundError } from "../../../domain/error/NotFoundError.js";
 import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
+import { ForbiddenError } from "../../../domain/error/ForbiddenError.js";
+import { BadRequestError } from "../../../domain/error/BadRequestError.js";
+import type IVerifyUseCase from "../../interface/usecase/auth/IVerifyUseCase.js";
+import type { IUserRepository } from "../../../domain/repositories/IUserRepository.js";
 import {
   generateAccessToken,
   generateRefreshToken,
@@ -16,8 +18,6 @@ import type {
   VerifyDTO,
   VerifyResultDTO,
 } from "../../interface/dto/auth/AuthDTO.js";
-import type IVerifyUseCase from "../../interface/usecase/auth/IVerifyUseCase.js";
-import { STATUS } from "../../../domain/types/user.types.js";
 
 @injectable()
 export class VerifyUseCase implements IVerifyUseCase {

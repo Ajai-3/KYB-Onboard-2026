@@ -7,6 +7,7 @@ import type {
   DecisionOutcome,
   ExtractedBusinessFields,
   FieldComparison,
+  VerificationEventType,
 } from "../types/application.types.js";
 
 export interface ApplicationStatusHistoryItem {
@@ -127,7 +128,7 @@ export interface IBusinessApplicationRepository {
   ): Promise<BusinessApplicationEntity | null>;
   claimOutboxEvent(): Promise<{
     id: string;
-    eventType: string;
+    eventType: VerificationEventType;
     payload: VerificationJobPayload;
     attempts: number;
   } | null>;

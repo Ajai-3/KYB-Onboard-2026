@@ -1,12 +1,14 @@
-import { connect, type ChannelModel, type ConfirmChannel, type ConsumeMessage } from "amqplib";
-import { injectable } from "inversify";
-import type { VerificationJobPayload } from "../../domain/repositories/IBusinessApplicationRepository.js";
-import { outboxPayloadSchema } from "../../shared/validators/kyb/kybSchemas.js";
 import { env } from "../config/env.js";
-
-const EXCHANGE = "kyb.verification";
-const VERIFICATION_QUEUE = "kyb.verification.jobs";
-const DEAD_LETTER_QUEUE = "kyb.verification.dlq";
+import { injectable } from "inversify";
+import { connect, type ChannelModel, type ConfirmChannel } from "amqplib";
+import type { VerificationJobPayload } from "../../domain/repositories/IBusinessApplicationRepository.js";
+import { VERIFICATION_EVENT_TYPE, type VerificationEventType } from "../../domain/types/application.types.js";
+import {
+  QUEUE_ERROR_CODES,
+  RABBITMQ_EXCHANGE,
+  RABBITMQ_QUEUES,
+  RABBITMQ_ROUTING_KEYS,
+} from "./rabbitMqConstants.js";
 
 @injectable()
 export class CloudAmqpMessageBroker {
@@ -15,32 +17,34 @@ export class CloudAmqpMessageBroker {
 
   async connect(): Promise<void> {
     if (!env.cloudAmqp.url || env.cloudAmqp.url.includes("replace-with")) {
-      throw new Error("CLOUDAMQP_URL_NOT_CONFIGURED");
+      throw new Error(QUEUE_ERROR_CODES.CLOUDAMQP_URL_NOT_CONFIGURED);
     }
     const connection = await connect(env.cloudAmqp.url);
     const channel = await connection.createConfirmChannel();
-    await channel.assertExchange(EXCHANGE, "direct", { durable: true });
-    await channel.assertQueue(DEAD_LETTER_QUEUE, { durable: true });
-    await channel.bindQueue(DEAD_LETTER_QUEUE, EXCHANGE, "dead-letter");
-    await channel.assertQueue(VERIFICATION_QUEUE, {
+    await channel.assertExchange(RABBITMQ_EXCHANGE, "direct", { durable: true });
+    await channel.assertQueue(RABBITMQ_QUEUES.DEAD_LETTER, { durable: true });
+    await channel.bindQueue(RABBITMQ_QUEUES.DEAD_LETTER, RABBITMQ_EXCHANGE, RABBITMQ_ROUTING_KEYS.DEAD_LETTER);
+    await channel.assertQueue(RABBITMQ_QUEUES.VERIFICATION, {
       durable: true,
       arguments: {
-        "x-dead-letter-exchange": EXCHANGE,
-        "x-dead-letter-routing-key": "dead-letter",
+        "x-dead-letter-exchange": RABBITMQ_EXCHANGE,
+        "x-dead-letter-routing-key": RABBITMQ_ROUTING_KEYS.DEAD_LETTER,
       },
     });
-    await channel.bindQueue(VERIFICATION_QUEUE, EXCHANGE, "verification");
+    await channel.bindQueue(RABBITMQ_QUEUES.VERIFICATION, RABBITMQ_EXCHANGE, RABBITMQ_ROUTING_KEYS.VERIFICATION);
     channel.prefetch(env.kyb.queuePrefetch);
     this.channel = channel;
     this.connection = connection;
   }
 
-  async publish(eventType: string, payload: VerificationJobPayload): Promise<void> {
+  async publish(eventType: VerificationEventType, payload: VerificationJobPayload): Promise<void> {
     const channel = this.requireChannel();
-    const routingKey = eventType === "VERIFICATION_DEAD_LETTER" ? "dead-letter" : "verification";
+    const routingKey = eventType === VERIFICATION_EVENT_TYPE.DEAD_LETTER
+      ? RABBITMQ_ROUTING_KEYS.DEAD_LETTER
+      : RABBITMQ_ROUTING_KEYS.VERIFICATION;
     await new Promise<void>((resolve, reject) => {
       channel.publish(
-        EXCHANGE,
+        RABBITMQ_EXCHANGE,
         routingKey,
         Buffer.from(JSON.stringify(payload)),
         {
@@ -54,11 +58,8 @@ export class CloudAmqpMessageBroker {
     });
   }
 
-  async consume(handler: (job: VerificationJobPayload) => Promise<void>): Promise<void> {
-    const channel = this.requireChannel();
-    await channel.consume(VERIFICATION_QUEUE, (message) => {
-      if (message) void this.handleMessage(channel, message, handler);
-    }, { noAck: false });
+  getChannel(): ConfirmChannel {
+    return this.requireChannel();
   }
 
   async close(): Promise<void> {
@@ -71,23 +72,8 @@ export class CloudAmqpMessageBroker {
     if (connection) await connection.close();
   }
 
-  private async handleMessage(
-    channel: ConfirmChannel,
-    message: ConsumeMessage,
-    handler: (job: VerificationJobPayload) => Promise<void>,
-  ): Promise<void> {
-    try {
-      const parsed = outboxPayloadSchema.parse(JSON.parse(message.content.toString("utf8")));
-      await handler(parsed);
-      channel.ack(message);
-    } catch {
-      // Invalid or unrecordable deliveries are moved to the durable DLQ.
-      channel.nack(message, false, false);
-    }
-  }
-
   private requireChannel(): ConfirmChannel {
-    if (!this.channel) throw new Error("CLOUDAMQP_NOT_CONNECTED");
+    if (!this.channel) throw new Error(QUEUE_ERROR_CODES.CLOUDAMQP_NOT_CONNECTED);
     return this.channel;
   }
 }

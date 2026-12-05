@@ -1,15 +1,17 @@
 import "reflect-metadata";
-import { container } from "./infrastructure/invercify/invercify.config.js";
+import { env } from "./infrastructure/config/env.js";
 import { TYPES } from "./infrastructure/invercify/types.js";
 import { connectDatabase, db } from "./infrastructure/config/db.js";
-import { env } from "./infrastructure/config/env.js";
-import { BusinessApplicationRepository } from "./infrastructure/repositories/BusinessApplicationRepository.js";
-import { BusinessVerificationWorker } from "./applications/services/BusinessVerificationWorker.js";
+import { container } from "./infrastructure/invercify/invercify.config.js";
 import { CloudAmqpMessageBroker } from "./infrastructure/queue/CloudAmqpMessageBroker.js";
+import { VerificationConsumer } from "./infrastructure/queue/consumers/VerificationConsumer.js";
+import { BusinessApplicationRepository } from "./infrastructure/repositories/BusinessApplicationRepository.js";
+import type { IBusinessVerificationWorker } from "./applications/interface/services/IBusinessVerificationWorker.js";
 
 const repository = container.get<BusinessApplicationRepository>(TYPES.IBusinessApplicationRepository);
-const verificationWorker = container.get<BusinessVerificationWorker>(TYPES.BusinessVerificationWorker);
+const verificationWorker = container.get<IBusinessVerificationWorker>(TYPES.IBusinessVerificationWorker);
 const broker = new CloudAmqpMessageBroker();
+const verificationConsumer = new VerificationConsumer(broker, verificationWorker);
 let stopping = false;
 
 const delay = (milliseconds: number) =>
@@ -44,7 +46,7 @@ async function dispatchOutbox(): Promise<void> {
 async function startWorker(): Promise<void> {
   await connectDatabase();
   await broker.connect();
-  await broker.consume((job) => verificationWorker.process(job));
+  await verificationConsumer.start();
   void dispatchOutbox();
   console.info("KYB verification worker started");
 }

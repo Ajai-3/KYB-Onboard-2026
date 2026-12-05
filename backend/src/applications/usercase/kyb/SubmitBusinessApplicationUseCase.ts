@@ -1,11 +1,11 @@
-import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { inject, injectable } from "inversify";
-import { ConflictError } from "../../../domain/error/ConflictError.js";
-import type { IBusinessApplicationRepository } from "../../../domain/repositories/IBusinessApplicationRepository.js";
 import { TYPES } from "../../../infrastructure/invercify/types.js";
-import type { IObjectStorageService } from "../../interface/services/IObjectStorageService.js";
-import type { ISubmitBusinessApplicationUseCase } from "../../interface/usecase/kyb/ISubmitBusinessApplicationUseCase.js";
+import { ConflictError } from "../../../domain/error/ConflictError.js";
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { toApplicationResponse } from "../../mappers/BusinessApplicationMapper.js";
+import type { IObjectStorageService } from "../../interface/services/IObjectStorageService.js";
+import type { IBusinessApplicationRepository } from "../../../domain/repositories/IBusinessApplicationRepository.js";
+import type { ISubmitBusinessApplicationUseCase } from "../../interface/usecase/kyb/ISubmitBusinessApplicationUseCase.js";
 
 @injectable()
 export class SubmitBusinessApplicationUseCase implements ISubmitBusinessApplicationUseCase {

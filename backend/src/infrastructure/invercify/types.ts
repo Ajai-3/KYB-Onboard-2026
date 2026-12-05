@@ -18,5 +18,5 @@ export const TYPES = {
   IAdminBusinessReviewController: Symbol.for("IAdminBusinessReviewController"),
   IDocumentTextExtractor: Symbol.for("IDocumentTextExtractor"),
   IAiBusinessReviewService: Symbol.for("IAiBusinessReviewService"),
-  BusinessVerificationWorker: Symbol.for("BusinessVerificationWorker"),
+  IBusinessVerificationWorker: Symbol.for("IBusinessVerificationWorker"),
 };

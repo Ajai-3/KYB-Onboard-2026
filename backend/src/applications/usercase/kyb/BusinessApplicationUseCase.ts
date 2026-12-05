@@ -1,12 +1,12 @@
-import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { inject, injectable } from "inversify";
-import { NotFoundError } from "../../../domain/error/NotFoundError.js";
-import type { IBusinessApplicationRepository } from "../../../domain/repositories/IBusinessApplicationRepository.js";
-import type { BusinessDetails } from "../../../domain/types/application.types.js";
 import { TYPES } from "../../../infrastructure/invercify/types.js";
+import { NotFoundError } from "../../../domain/error/NotFoundError.js";
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
+import type { BusinessDetails } from "../../../domain/types/application.types.js";
+import { toApplicationResponse } from "../../mappers/BusinessApplicationMapper.js";
 import type { IObjectStorageService } from "../../interface/services/IObjectStorageService.js";
 import type { IBusinessApplicationUseCase } from "../../interface/usecase/kyb/IBusinessApplicationUseCase.js";
-import { toApplicationResponse } from "../../mappers/BusinessApplicationMapper.js";
+import type { IBusinessApplicationRepository } from "../../../domain/repositories/IBusinessApplicationRepository.js";
 
 @injectable()
 export class BusinessApplicationUseCase implements IBusinessApplicationUseCase {

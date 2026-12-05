@@ -1,11 +1,10 @@
 import { inject, injectable } from "inversify";
 import { toSafeUser } from "../../mappers/UserMapper.js";
-import { ConflictError } from "../../../domain/error/ConflictError.js";
-import type { IUserRepository } from "../../../domain/repositories/IUserRepository.js";
-import { TYPES } from "../../../infrastructure/invercify/types.js";
-import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
-import { hashPassword } from "../../../shared/utils/passwordHelper.js";
 import { STATUS } from "../../../domain/types/user.types.js";
+import { TYPES } from "../../../infrastructure/invercify/types.js";
+import { ConflictError } from "../../../domain/error/ConflictError.js";
+import { hashPassword } from "../../../shared/utils/passwordHelper.js";
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { generateVerifyToken } from "../../../shared/utils/tokenHelper.js";
 import type { IEmailService } from "../../interface/services/IEmailService.js";
 import type {
@@ -13,6 +12,7 @@ import type {
   RegisterResultDTO,
 } from "../../interface/dto/auth/AuthDTO.js";
 import type IRegisterUseCase from "../../interface/usecase/auth/IRegisterUseCase.js";
+import type { IUserRepository } from "../../../domain/repositories/IUserRepository.js";
 
 @injectable()
 export class RegisterUseCase implements IRegisterUseCase {

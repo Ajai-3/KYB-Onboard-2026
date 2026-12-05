@@ -6,6 +6,6 @@ import type ILogoutUseCase from "../../interface/usecase/auth/ILogoutUseCase.js"
 export class LogoutUseCase implements ILogoutUseCase {
   async execute(_dto: LogoutDTO): Promise<void> {
     // Stateless JWT refresh cookie is cleared by the controller.
-    // Hook for future refresh token revocation / denylist if needed.
+    // Use for future we can add token black likting like in this use-case
   }
 }

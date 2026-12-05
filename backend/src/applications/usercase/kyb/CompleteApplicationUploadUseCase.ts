@@ -1,11 +1,11 @@
-import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { inject, injectable } from "inversify";
+import { env } from "../../../infrastructure/config/env.js";
+import { TYPES } from "../../../infrastructure/invercify/types.js";
 import { ConflictError } from "../../../domain/error/ConflictError.js";
 import { NotFoundError } from "../../../domain/error/NotFoundError.js";
-import type { IBusinessApplicationRepository } from "../../../domain/repositories/IBusinessApplicationRepository.js";
-import { TYPES } from "../../../infrastructure/invercify/types.js";
-import { env } from "../../../infrastructure/config/env.js";
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import type { IObjectStorageService } from "../../interface/services/IObjectStorageService.js";
+import type { IBusinessApplicationRepository } from "../../../domain/repositories/IBusinessApplicationRepository.js";
 import type { ICompleteApplicationUploadUseCase } from "../../interface/usecase/kyb/ICompleteApplicationUploadUseCase.js";
 
 @injectable()

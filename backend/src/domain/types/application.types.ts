@@ -30,6 +30,14 @@ export const VERIFICATION_JOB_STATUS = {
 export type VerificationJobStatus =
   (typeof VERIFICATION_JOB_STATUS)[keyof typeof VERIFICATION_JOB_STATUS];
 
+export const VERIFICATION_EVENT_TYPE = {
+  REQUESTED: "VERIFICATION_REQUESTED",
+  DEAD_LETTER: "VERIFICATION_DEAD_LETTER",
+} as const;
+
+export type VerificationEventType =
+  (typeof VERIFICATION_EVENT_TYPE)[keyof typeof VERIFICATION_EVENT_TYPE];
+
 export const DECISION_OUTCOME = {
   APPROVED: "APPROVED",
   REJECTED: "REJECTED",
