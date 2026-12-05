@@ -1,16 +1,20 @@
-import { API_ROUTES } from "./shared/constants/apiRoutes.js";
-import RESPONSE_MESSAGES from "./shared/constants/responseMessages.js";
 import express from "express";
 import cookieParser from "cookie-parser";
+import { API_ROUTES } from "./shared/constants/apiRoutes.js";
+import { logger } from "./shared/utils/logger.js";
+import { httpRequestLogger } from "./presentation/middleware/httpRequestLogger.js";
 import { sendResponse } from "./shared/utils/apiResponse.js";
 import authRouter from "./presentation/router/auth.routes.js";
 import { HttpStatus } from "./shared/constants/HttpStatus.js";
+import RESPONSE_MESSAGES from "./shared/constants/responseMessages.js";
 import { errorHandler } from "./presentation/middleware/errorHandler.js";
 import { corsMiddleware } from "./presentation/middleware/corsMiddleware.js";
 import businessApplicationRouter from "./presentation/router/businessApplication.routes.js";
 import adminBusinessReviewRouter from "./presentation/router/adminBusinessReview.routes.js";
 
 const app = express();
+
+app.use(httpRequestLogger);
 
 app.use(corsMiddleware);
 app.use(express.json());

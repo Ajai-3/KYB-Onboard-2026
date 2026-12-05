@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { db, connectDatabase } from "../infrastructure/config/db.js";
 import { env } from "../infrastructure/config/env.js";
+import { logger } from "../shared/utils/logger.js";
 import { hashPassword } from "../shared/utils/passwordHelper.js";
 import type { ApplicationStatus } from "../domain/types/application.types.js";
 
@@ -141,12 +142,17 @@ async function seedDemoApplications(): Promise<void> {
     createdCount += 1;
   }
 
-  console.info(`Demo applications ready. Added ${createdCount}; already present ${demoRows.length - createdCount}.`);
+  logger.info("Demo applications are ready", {
+    added: createdCount,
+    alreadyPresent: demoRows.length - createdCount,
+  });
 }
 
 void seedDemoApplications()
   .catch((error: unknown) => {
-    console.error(error instanceof Error ? error.message : "Demo application seed failed");
+    logger.error("Demo application seed failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     process.exitCode = 1;
   })
   .finally(async () => {

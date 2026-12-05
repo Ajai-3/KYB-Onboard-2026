@@ -1,4 +1,5 @@
 import RESPONSE_MESSAGES from "../../../shared/constants/responseMessages.js";
+import { logger } from "../../../shared/utils/logger.js";
 import type { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "inversify";
 
@@ -70,6 +71,7 @@ export class AuthController implements IAuthController {
         setCookie(res, refreshToken, "refresh_token");
       }
 
+      logger.info("User logged in");
       sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.LOGIN_SUCCESS, {
         user,
         accessToken,
@@ -97,6 +99,7 @@ export class AuthController implements IAuthController {
 
       const result = await this._registerUseCase.execute(dto);
 
+      logger.info("User registered");
       sendResponse(res, HttpStatus.CREATED, RESPONSE_MESSAGES.REGISTRATION_SUCCESS, {
         ...result,
       });
@@ -126,6 +129,7 @@ export class AuthController implements IAuthController {
       const { refreshToken, ...result } = await this._verifyUseCase.execute(dto);
       setCookie(res, refreshToken, "refresh_token");
 
+      logger.info("User account verified");
       sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.VERIFICATION_SUCCESS, {
         ...result,
       });
@@ -154,6 +158,7 @@ export class AuthController implements IAuthController {
 
       removeCookie(res, "refresh_token");
 
+      logger.info("User logged out");
       sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.LOGOUT_SUCCESS, {});
     } catch (error) {
       next(error);
@@ -181,6 +186,7 @@ export class AuthController implements IAuthController {
       const dto: RefreshTokenDTO = { refreshToken };
       const result = await this._refreshTokenUseCase.execute(dto);
 
+      logger.info("Access token refreshed");
       sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.TOKEN_REFRESHED, {
         ...result,
       });

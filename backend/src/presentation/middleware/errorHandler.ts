@@ -3,6 +3,7 @@ import { AppError } from "../../domain/error/AppError.js";
 import ERROR_MESSAGES from "../../shared/constants/errorMessages.js";
 import { HttpStatus } from "../../shared/constants/HttpStatus.js";
 import { sendResponse } from "../../shared/utils/apiResponse.js";
+import { logger } from "../../shared/utils/logger.js";
 
 export function errorHandler(
   err: unknown,
@@ -15,7 +16,10 @@ export function errorHandler(
     return;
   }
 
-  console.error("Unhandled error:", err);
+  logger.error("Unhandled request error", {
+    error: err instanceof Error ? err.message : String(err),
+    stack: err instanceof Error ? err.stack : undefined,
+  });
   sendResponse(
     res,
     HttpStatus.INTERNAL_SERVER_ERROR,

@@ -7,6 +7,7 @@ import type { IUserRepository } from "../domain/repositories/IUserRepository.js"
 import { ROLE, STATUS } from "../domain/types/user.types.js";
 import { hashPassword } from "../shared/utils/passwordHelper.js";
 import { env } from "../infrastructure/config/env.js";
+import { logger } from "../shared/utils/logger.js";
 
 const credentialsSchema = z.object({
   email: z.string().trim().email().toLowerCase(),
@@ -31,7 +32,7 @@ async function seedAdmin(): Promise<void> {
     if (existing.role !== ROLE.ADMIN) {
       throw new Error("The configured admin email already belongs to a non-admin account");
     }
-    console.info("Administrator account already exists");
+    logger.info("Administrator account already exists");
     return;
   }
 
@@ -42,12 +43,14 @@ async function seedAdmin(): Promise<void> {
     role: ROLE.ADMIN,
     status: STATUS.ACTIVE,
   });
-  console.info("Administrator account created");
+  logger.info("Administrator account created");
 }
 
 void seedAdmin()
   .catch((error: unknown) => {
-    console.error(error instanceof Error ? error.message : "Administrator seed failed");
+    logger.error("Administrator seed failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     process.exitCode = 1;
   })
   .finally(async () => {

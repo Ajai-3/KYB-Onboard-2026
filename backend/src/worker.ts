@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import { logger } from "./shared/utils/logger.js";
 import { env } from "./infrastructure/config/env.js";
 import { TYPES } from "./infrastructure/invercify/types.js";
 import { connectDatabase, db } from "./infrastructure/config/db.js";
@@ -48,7 +49,7 @@ async function startWorker(): Promise<void> {
   await broker.connect();
   await verificationConsumer.start();
   void dispatchOutbox();
-  console.info("KYB verification worker started");
+  logger.info("KYB verification worker started");
 }
 
 async function stopWorker(): Promise<void> {
@@ -63,7 +64,7 @@ process.once("SIGINT", () => void stopWorker());
 process.once("SIGTERM", () => void stopWorker());
 
 void startWorker().catch(async () => {
-  console.error("KYB verification worker could not start; check database and CloudAMQP configuration");
+  logger.error("KYB verification worker could not start; check database and CloudAMQP configuration");
   await broker.close().catch(() => undefined);
   await db.close().catch(() => undefined);
   process.exit(1);

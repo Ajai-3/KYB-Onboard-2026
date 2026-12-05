@@ -1,15 +1,22 @@
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
+import { createLogger, format, transports } from "winston";
+
+const logger = createLogger({
+  level: process.env.LOG_LEVEL || "info",
+  format: format.combine(format.timestamp(), format.json()),
+  transports: [new transports.Console()],
+});
 
 const tsx = resolve("node_modules/tsx/dist/cli.mjs");
 const children = [
   ["API", [tsx, "watch", "src/server.ts"]],
   ["Verification worker", [tsx, "watch", "src/worker.ts"]],
 ].map(([name, args]) => {
-  console.info(`Starting ${name.toLowerCase()}…`);
+  logger.info(`Starting ${name.toLowerCase()}`);
   const child = spawn(process.execPath, args, { stdio: "inherit", env: process.env });
   child.on("error", (error) => {
-    console.error(`${name} failed to start:`, error.message);
+    logger.error(`${name} failed to start`, { error: error.message });
     stop(1);
   });
   return child;

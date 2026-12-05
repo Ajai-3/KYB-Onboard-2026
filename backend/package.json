@@ -44,6 +44,7 @@
     "reflect-metadata": "^0.2.2",
     "temporal-polyfill": "^1.0.9",
     "tesseract.js": "^7.0.0",
+    "winston": "^3.19.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
