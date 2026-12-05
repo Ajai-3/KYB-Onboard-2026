@@ -11,6 +11,7 @@ import type { IAiBusinessReviewService } from "../interface/services/IAiBusiness
 import { extractBusinessFields } from "./extractBusinessFields.js";
 import { env } from "../../infrastructure/config/env.js";
 import type { IBusinessVerificationWorker } from "../interface/services/IBusinessVerificationWorker.js";
+import { logger } from "../../shared/utils/logger.js";
 
 @injectable()
 export class BusinessVerificationWorker implements IBusinessVerificationWorker {
@@ -36,6 +37,14 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
 
       const document = await this.objectStorage.getObject(record.document.objectKey);
       const extractedText = await this.textExtractor.extractText(document, record.document.contentType);
+      logger.info("Verification document extracted", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+        attempt,
+        contentType: record.document.contentType,
+        documentBytes: document.length,
+        extractedCharacterCount: extractedText.length,
+      });
       const extractedFields = extractBusinessFields(extractedText);
       const submitted = {
         businessName: record.application.businessName,
@@ -62,7 +71,14 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         ocrEngine: this.textExtractor.engineName,
         geminiModel: this.aiReview.modelName,
       });
-    } catch {
+    } catch (error) {
+      logger.error("Business verification job failed", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+        attempt,
+        errorType: error instanceof Error ? error.name : "Unknown error",
+        errorMessage: error instanceof Error ? error.message : String(error),
+      });
       const retryAt = attempt < env.kyb.maxAttempts ? this.retryTime(attempt) : null;
       await this.repository.failVerification(
         job.jobId,

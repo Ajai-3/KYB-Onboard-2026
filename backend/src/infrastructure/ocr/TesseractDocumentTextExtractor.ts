@@ -7,6 +7,7 @@ import { createWorker } from "tesseract.js";
 import { execFile as execFileCallback } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import type { IDocumentTextExtractor } from "../../applications/interface/services/IDocumentTextExtractor.js";
+import { logger } from "../../shared/utils/logger.js";
 
 const execFile = promisify(execFileCallback);
 const MAX_PDF_PAGES = 10;
@@ -16,12 +17,19 @@ export class TesseractDocumentTextExtractor implements IDocumentTextExtractor {
   readonly engineName = "Poppler text extraction + Tesseract.js OCR";
 
   async extractText(file: Buffer, contentType: string): Promise<string> {
-    if (contentType === "application/pdf") {
+    const isPdf = contentType === "application/pdf" || file.subarray(0, 5).toString("ascii") === "%PDF-";
+    if (isPdf) {
       const embeddedText = await this.extractPdfText(file);
-      if (this.hasReadableText(embeddedText)) return embeddedText;
+      if (this.hasReadableText(embeddedText)) {
+        logger.info("Document text extracted", {
+          method: "PDF_TEXT_LAYER",
+          extractedCharacterCount: embeddedText.length,
+        });
+        return embeddedText;
+      }
     }
 
-    const images = contentType === "application/pdf" ? await this.renderPdf(file) : [file];
+    const images = isPdf ? await this.renderPdf(file) : [file];
     const worker = await createWorker(env.ocr.language);
     try {
       const pages: string[] = [];
@@ -29,7 +37,13 @@ export class TesseractDocumentTextExtractor implements IDocumentTextExtractor {
         const result = await worker.recognize(image);
         pages.push(result.data.text.trim());
       }
-      return pages.filter(Boolean).join("\n\n");
+      const extractedText = pages.filter(Boolean).join("\n\n");
+      logger.info("Document text extracted", {
+        method: isPdf ? "PDF_OCR_FALLBACK" : "IMAGE_OCR",
+        renderedPageCount: images.length,
+        extractedCharacterCount: extractedText.length,
+      });
+      return extractedText;
     } finally {
       await worker.terminate();
     }
@@ -48,8 +62,12 @@ export class TesseractDocumentTextExtractor implements IDocumentTextExtractor {
         "-",
       ], { timeout: 60_000, maxBuffer: 2_000_000 });
       return stdout.trim();
-    } catch {
+    } catch (error) {
       // Scanned PDFs may have no text layer; fall back to rendering and OCR.
+      logger.warn("PDF text layer extraction failed; falling back to OCR", {
+        errorType: error instanceof Error ? error.name : "Unknown error",
+        errorMessage: error instanceof Error ? error.message : String(error),
+      });
       return "";
     } finally {
       await rm(workingDirectory, { recursive: true, force: true });
