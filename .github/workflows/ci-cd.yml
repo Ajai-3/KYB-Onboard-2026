@@ -39,7 +39,11 @@ jobs:
         with:
           context: ./backend
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:latest
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:latest
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
 
   deploy:
     needs: build
@@ -53,8 +57,13 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           script: |
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
-            image="${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:latest"
+            image="${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:${{ github.sha }}"
             docker pull "$image"
+            image_revision="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$image")"
+            if [ "$image_revision" != "${{ github.sha }}" ]; then
+              echo "Pulled image revision $image_revision; expected ${{ github.sha }}"
+              exit 1
+            fi
             env_file="${{ secrets.DEPLOY_PATH }}/.env"
             docker_env_file="$(mktemp)"
             trap 'rm -f "$docker_env_file"' EXIT
@@ -66,3 +75,17 @@ jobs:
             docker rm kyb-onboard-worker || true
             docker run -d --name kyb-onboard-backend --restart unless-stopped --env-file "$docker_env_file" -p 5000:5000 "$image"
             docker run -d --name kyb-onboard-worker --restart unless-stopped --env-file "$docker_env_file" "$image" node dist/src/worker.js
+            for attempt in $(seq 1 20); do
+              api_state="$(docker inspect --format '{{.State.Status}}' kyb-onboard-backend 2>/dev/null || true)"
+              worker_state="$(docker inspect --format '{{.State.Status}}' kyb-onboard-worker 2>/dev/null || true)"
+              http_status="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5000/api/v1/business/applications || true)"
+              if [ "$api_state" = "running" ] && [ "$worker_state" = "running" ] && { [ "$http_status" = "200" ] || [ "$http_status" = "401" ]; }; then
+                echo "Deployment ready: image=$image api=$api_state worker=$worker_state api_http=$http_status"
+                exit 0
+              fi
+              sleep 2
+            done
+            echo "Deployment verification failed: api=$api_state worker=$worker_state api_http=$http_status"
+            docker logs --tail 60 kyb-onboard-backend || true
+            docker logs --tail 60 kyb-onboard-worker || true
+            exit 1
