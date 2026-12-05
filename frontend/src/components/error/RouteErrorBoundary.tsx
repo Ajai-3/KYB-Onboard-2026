@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -36,7 +37,7 @@ interface ErrorDetails {
 
 function extractErrorDetails(error: unknown): ErrorDetails {
   const path =
-    typeof window !== "undefined" ? window.location.pathname : "/";
+    typeof window !== "undefined" ? window.location.pathname : ROUTE_PATHS.HOME;
 
   if (isRouteErrorResponse(error)) {
     const detail =
@@ -152,7 +153,7 @@ export const RouteErrorBoundary = () => {
       <div className="relative z-10 w-full max-w-2xl space-y-5">
         <div className="flex items-center justify-between">
           <Link
-            to="/"
+            to={ROUTE_PATHS.HOME}
             className="inline-flex items-center gap-2 rounded-ds-xs text-snow transition-opacity duration-instant hover:opacity-85"
           >
             <BrandMark className="text-lime-accent" />
@@ -229,7 +230,7 @@ export const RouteErrorBoundary = () => {
                 asChild
                 className="group h-10 rounded-ds-pill bg-surface-muted py-1.5 pr-1.5 pl-4 text-ds-sm font-medium text-midnight hover:bg-snow"
               >
-                <Link to="/">
+                <Link to={ROUTE_PATHS.HOME}>
                   <span>Go to home</span>
                   <span className="inline-flex size-7 items-center justify-center rounded-ds-sm bg-lime-accent text-midnight transition-colors duration-instant group-hover:bg-lime-accent-hover">
                     <Home className="size-4" aria-hidden="true" />

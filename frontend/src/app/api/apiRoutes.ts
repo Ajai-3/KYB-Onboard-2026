@@ -1,0 +1,16 @@
+export const API_ROUTES = {
+  AUTH_LOGIN: "/auth/login",
+  AUTH_REGISTER: "/auth/register",
+  AUTH_VERIFY: "/auth/verify",
+  AUTH_LOGOUT: "/auth/logout",
+  AUTH_REFRESH: "/auth/refresh",
+  BUSINESS_APPLICATIONS: "/business/applications",
+  businessApplication: (id: string | undefined) => `/business/applications/${id}`,
+  businessUploadUrl: (id: string | undefined) => `/business/applications/${id}/upload-url`,
+  businessUploadComplete: (id: string | undefined) => `/business/applications/${id}/upload-complete`,
+  businessSubmit: (id: string | undefined) => `/business/applications/${id}/submit`,
+  ADMIN_APPLICATIONS: "/admin/applications",
+  adminApplication: (id: string | undefined) => `/admin/applications/${id}`,
+  adminDecision: (id: string | undefined) => `/admin/applications/${id}/decision`,
+  adminRetry: (id: string | undefined) => `/admin/applications/${id}/retry`,
+} as const;

@@ -1,3 +1,4 @@
+import { API_ROUTES } from "@/app/api/apiRoutes";
 import apiClient from "@/app/api/AxiosInstance";
 import { logout, setAuth } from "@/app/redux/slices/authSlice";
 import { store } from "@/app/redux/store";
@@ -8,7 +9,7 @@ export const useBootstrap = () => {
     queryKey: ["bootstrap"],
     queryFn: async () => {
       try {
-        const res = await apiClient.post("/auth/refresh");
+        const res = await apiClient.post(API_ROUTES.AUTH_REFRESH);
         const data = res.data.data;
 
         if (data?.user && data?.accessToken) {

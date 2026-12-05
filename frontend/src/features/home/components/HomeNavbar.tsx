@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { useState } from "react";
 import { LogOut, Menu, UserRound } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -77,7 +78,7 @@ export const HomeNavbar = () => {
   );
   const logoutMutation = useLogoutMutation();
   const location = useLocation();
-  const isHome = location.pathname === "/";
+  const isHome = location.pathname === ROUTE_PATHS.HOME;
   const handleLogout = () => setLogoutConfirmOpen(true);
   const confirmLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -89,7 +90,7 @@ export const HomeNavbar = () => {
     <header className="sticky top-0 z-50 border-b border-midnight-80/60 bg-midnight/95 backdrop-blur-md">
       <div className="flex h-14 w-full items-center justify-between gap-ds-3 px-4 sm:px-6 lg:px-8">
         <Link
-          to={isHome ? "#top" : "/"}
+          to={isHome ? "#top" : ROUTE_PATHS.HOME}
           className="inline-flex items-center gap-ds-2 rounded-ds-xs text-snow transition-opacity duration-instant hover:opacity-85"
         >
           <BrandMark />
@@ -106,10 +107,10 @@ export const HomeNavbar = () => {
             <a key={item.href} href={item.href} className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow">{item.label}</a>
           ))}
           {isAuthenticated && user?.role === "USER" && <>
-            <Link to="/business/kyb" className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-lime-accent transition-colors duration-instant hover:text-lime-accent-hover">Business verification</Link>
-            <Link to="/business/applications" className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow">My applications</Link>
+            <Link to={ROUTE_PATHS.BUSINESS_KYB} className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-lime-accent transition-colors duration-instant hover:text-lime-accent-hover">Business verification</Link>
+            <Link to={ROUTE_PATHS.BUSINESS_APPLICATIONS} className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow">My applications</Link>
           </>}
-          {isAuthenticated && user?.role === "ADMIN" && <Link to="/admin/applications" className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-lime-accent transition-colors duration-instant hover:text-lime-accent-hover">Review dashboard</Link>}
+          {isAuthenticated && user?.role === "ADMIN" && <Link to={ROUTE_PATHS.ADMIN_APPLICATIONS} className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-lime-accent transition-colors duration-instant hover:text-lime-accent-hover">Review dashboard</Link>}
         </nav>
 
         <div className="hidden items-center gap-ds-3 md:flex">
@@ -122,7 +123,7 @@ export const HomeNavbar = () => {
           ) : (
             <>
               <Link
-                to="/auth"
+                to={ROUTE_PATHS.AUTH}
                 className="rounded-ds-xs px-ds-2 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow"
               >
                 Sign in
@@ -131,7 +132,7 @@ export const HomeNavbar = () => {
                 asChild
                 className="h-9 rounded-ds-pill bg-surface-muted px-ds-5 text-ds-sm font-medium text-midnight hover:bg-snow"
               >
-                <Link to="/auth">Get started</Link>
+                <Link to={ROUTE_PATHS.AUTH}>Get started</Link>
               </Button>
             </>
           )}
@@ -182,11 +183,11 @@ export const HomeNavbar = () => {
                 ))}
                 <div className="mt-ds-3 flex flex-col gap-ds-2 border-t border-midnight-80/70 pt-ds-3">
                   {isAuthenticated && user?.role === "USER" ? <>
-                    <Button asChild className="h-10 w-full rounded-ds-pill bg-lime-accent text-midnight hover:bg-lime-accent-hover"><Link to="/business/kyb" onClick={() => setMobileMenuOpen(false)}>Business verification</Link></Button>
-                    <Button variant="outline" asChild className="h-10 w-full rounded-ds-pill border-midnight-80 bg-midnight-95 text-snow hover:bg-midnight-80"><Link to="/business/applications" onClick={() => setMobileMenuOpen(false)}>My applications</Link></Button>
-                  </> : isAuthenticated && user?.role === "ADMIN" ? <Button asChild className="h-10 w-full rounded-ds-pill bg-lime-accent text-midnight hover:bg-lime-accent-hover"><Link to="/admin/applications" onClick={() => setMobileMenuOpen(false)}>Review dashboard</Link></Button> : <>
-                    <Button asChild className="h-10 w-full rounded-ds-pill bg-surface-muted text-midnight hover:bg-snow"><Link to="/auth" onClick={() => setMobileMenuOpen(false)}>Get started</Link></Button>
-                    <Button variant="outline" asChild className="h-10 w-full rounded-ds-pill border-midnight-80 bg-midnight-95 text-snow hover:bg-midnight-80"><Link to="/auth" onClick={() => setMobileMenuOpen(false)}>Sign in</Link></Button>
+                    <Button asChild className="h-10 w-full rounded-ds-pill bg-lime-accent text-midnight hover:bg-lime-accent-hover"><Link to={ROUTE_PATHS.BUSINESS_KYB} onClick={() => setMobileMenuOpen(false)}>Business verification</Link></Button>
+                    <Button variant="outline" asChild className="h-10 w-full rounded-ds-pill border-midnight-80 bg-midnight-95 text-snow hover:bg-midnight-80"><Link to={ROUTE_PATHS.BUSINESS_APPLICATIONS} onClick={() => setMobileMenuOpen(false)}>My applications</Link></Button>
+                  </> : isAuthenticated && user?.role === "ADMIN" ? <Button asChild className="h-10 w-full rounded-ds-pill bg-lime-accent text-midnight hover:bg-lime-accent-hover"><Link to={ROUTE_PATHS.ADMIN_APPLICATIONS} onClick={() => setMobileMenuOpen(false)}>Review dashboard</Link></Button> : <>
+                    <Button asChild className="h-10 w-full rounded-ds-pill bg-surface-muted text-midnight hover:bg-snow"><Link to={ROUTE_PATHS.AUTH} onClick={() => setMobileMenuOpen(false)}>Get started</Link></Button>
+                    <Button variant="outline" asChild className="h-10 w-full rounded-ds-pill border-midnight-80 bg-midnight-95 text-snow hover:bg-midnight-80"><Link to={ROUTE_PATHS.AUTH} onClick={() => setMobileMenuOpen(false)}>Sign in</Link></Button>
                   </>}
                 </div>
               </nav>

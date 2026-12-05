@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from "./routePaths";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import { RouteErrorBoundary } from "@/components/error/RouteErrorBoundary";
@@ -15,7 +16,7 @@ import AdminApplicationReviewPage from "@/features/admin/pages/AdminApplicationR
 
 export const router = createBrowserRouter([
   {
-    path: "/",
+    path: ROUTE_PATHS.HOME,
     errorElement: <RouteErrorBoundary />,
     children: [
       {
@@ -23,7 +24,7 @@ export const router = createBrowserRouter([
         Component: RoleLanding,
       },
       {
-        path: "auth",
+        path: ROUTE_PATHS.AUTH.slice(1),
         Component: AuthPage,
       },
       {
@@ -34,8 +35,8 @@ export const router = createBrowserRouter([
             children: [{
               element: <BusinessWorkspaceLayout />,
               children: [
-                { path: "business/kyb", Component: BusinessKybPage },
-                { path: "business/applications", Component: BusinessApplicationsPage },
+                { path: ROUTE_PATHS.BUSINESS_KYB.slice(1), Component: BusinessKybPage },
+                { path: ROUTE_PATHS.BUSINESS_APPLICATIONS.slice(1), Component: BusinessApplicationsPage },
               ],
             }],
           },
@@ -44,17 +45,17 @@ export const router = createBrowserRouter([
       {
         element: <RequireRole role="ADMIN" />,
         children: [
-          { path: "admin", element: <Navigate to="/admin/applications" replace /> },
+          { path: ROUTE_PATHS.ADMIN_ROOT_SEGMENT, element: <Navigate to={ROUTE_PATHS.ADMIN_APPLICATIONS} replace /> },
           { element: <AdminWorkspaceLayout />, children: [
-            { path: "admin/applications", Component: AdminApplicationsPage },
-            { path: "admin/applications/:applicationId", Component: AdminApplicationReviewPage },
+            { path: ROUTE_PATHS.ADMIN_APPLICATIONS.slice(1), Component: AdminApplicationsPage },
+            { path: ROUTE_PATHS.ADMIN_APPLICATIONS_PATTERN.slice(1), Component: AdminApplicationReviewPage },
           ] },
         ],
       },
     ],
   },
   {
-    path: "*",
+    path: ROUTE_PATHS.NOT_FOUND_PATTERN,
     Component: NotFound,
   },
 ]);

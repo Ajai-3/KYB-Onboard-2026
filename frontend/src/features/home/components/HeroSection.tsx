@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import type { MouseEvent } from "react";
 import { ArrowRight, CheckCircle2, FileCheck2, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -80,7 +81,7 @@ export const HeroSection = () => {
               asChild
               className="group h-11 rounded-ds-pill bg-surface-muted py-1.5 pr-1.5 pl-5 text-ds-sm font-medium text-midnight hover:bg-snow"
             >
-              <Link to={user?.role === "ADMIN" ? "/admin/applications" : user ? "/business/kyb" : "/auth"}>
+              <Link to={user?.role === "ADMIN" ? ROUTE_PATHS.ADMIN_APPLICATIONS : user ? ROUTE_PATHS.BUSINESS_KYB : ROUTE_PATHS.AUTH}>
                 <span>Start verification</span>
                 <span className="inline-flex size-8 items-center justify-center rounded-ds-sm bg-lime-accent text-midnight transition-colors duration-instant group-hover:bg-lime-accent-hover">
                   <ArrowRight className="size-4" aria-hidden="true" />

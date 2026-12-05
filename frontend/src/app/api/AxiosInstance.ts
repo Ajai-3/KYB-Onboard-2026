@@ -1,3 +1,5 @@
+import { API_ERROR_MESSAGES } from "@/app/api/errorMessages";
+import { API_ROUTES } from "@/app/api/apiRoutes";
 import axios, {
   AxiosError,
   type AxiosInstance,
@@ -70,19 +72,18 @@ apiClient.interceptors.response.use(
       status === HttpStatus.NOT_FOUND ||
       status >= HttpStatus.INTERNAL_SERVER_ERROR ||
       (typeof responseMessage === "string" &&
-        responseMessage.toLowerCase() === "internal server error")
-        ? "Request failed, please try again later."
+        responseMessage.toLowerCase() === API_ERROR_MESSAGES.INTERNAL_SERVER_ERROR)
+        ? API_ERROR_MESSAGES.REQUEST_FAILED
         : typeof responseMessage === "string"
           ? responseMessage
-          : "Request failed, please try again later.";
+          : API_ERROR_MESSAGES.REQUEST_FAILED;
 
     if (!originalRequest) {
       return Promise.reject({ status, message });
     }
 
-    const authEndpoint = /(?:^|\/)auth\/(login|register|verify|logout|refresh)(?:[/?]|$)/.test(
-      originalRequest.url ?? "",
-    );
+    const authEndpoints = [API_ROUTES.AUTH_LOGIN, API_ROUTES.AUTH_REGISTER, API_ROUTES.AUTH_VERIFY, API_ROUTES.AUTH_LOGOUT, API_ROUTES.AUTH_REFRESH];
+    const authEndpoint = authEndpoints.some((endpoint) => (originalRequest.url ?? "").endsWith(endpoint));
 
     if (
       error.response?.status === HttpStatus.UNAUTHORIZED &&
@@ -93,7 +94,7 @@ apiClient.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        const refreshResponse = await refreshClient.post("/auth/refresh");
+        const refreshResponse = await refreshClient.post(API_ROUTES.AUTH_REFRESH);
 
         const data = refreshResponse.data;
         const newToken = data?.data?.accessToken || data?.accessToken;
@@ -118,7 +119,7 @@ apiClient.interceptors.response.use(
         // }
         return Promise.reject({
           status: HttpStatus.UNAUTHORIZED,
-          message: "Request failed, please try again later.",
+          message: API_ERROR_MESSAGES.REQUEST_FAILED,
         });
       }
     }

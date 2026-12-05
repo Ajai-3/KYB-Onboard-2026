@@ -1,3 +1,5 @@
+import { API_ROUTES } from "@/app/api/apiRoutes";
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -22,7 +24,7 @@ export const useLoginMutation = (setServerError?: (message: string) => void) => 
     mutationKey: ["auth", "login"],
     mutationFn: async (payload: LoginInput) => {
       const response = await apiClient.post<ApiResponse<LoginData>>(
-        "/auth/login",
+        API_ROUTES.AUTH_LOGIN,
         payload,
       );
       return response.data;
@@ -35,7 +37,7 @@ export const useLoginMutation = (setServerError?: (message: string) => void) => 
       });
       setServerError?.("");
       toast.success(`Welcome back, ${data.user.name}!`);
-      navigate(data.user.role === "ADMIN" ? "/admin/applications" : "/");
+      navigate(data.user.role === "ADMIN" ? ROUTE_PATHS.ADMIN_APPLICATIONS : ROUTE_PATHS.HOME);
     },
     onError: (error) => {
       const message = getAuthErrorMessage(error, "Login failed. Please try again.");

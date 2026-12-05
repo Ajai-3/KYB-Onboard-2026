@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
 import { Check, RefreshCw, X } from "lucide-react";
@@ -27,7 +28,7 @@ export default function AdminApplicationReviewPage() {
     <main className="w-full py-8">
       <Card className="border-midnight-20/70 bg-white text-midnight shadow-sm ring-0"><CardContent className="p-6">
         <p role="alert">Application could not be loaded.</p>
-        <Button asChild className="mt-4 bg-midnight text-snow hover:bg-midnight-80"><Link to="/admin/applications">Back to queue</Link></Button>
+        <Button asChild className="mt-4 bg-midnight text-snow hover:bg-midnight-80"><Link to={ROUTE_PATHS.ADMIN_APPLICATIONS}>Back to queue</Link></Button>
       </CardContent></Card>
     </main>
   );
@@ -70,7 +71,7 @@ export default function AdminApplicationReviewPage() {
       </div>
       <div className="mt-5 grid gap-4 lg:grid-cols-2"><SubmittedBusinessDetails application={application} /><AiAdvisoryPanel application={application} /><FieldComparisonPanel application={application} /><DecisionHistoryPanel application={application} /></div>
       {canDecide && <p className="mt-4 text-sm text-midnight-60">Review the original document and findings before deciding. AI cannot confirm authenticity.</p>}
-      {decision.isSuccess && <div className="mt-4"><Button variant="outline" onClick={() => navigate("/admin/applications")} className="border-midnight-20 bg-white text-midnight hover:bg-midnight-20/40">Return to queue</Button></div>}
+      {decision.isSuccess && <div className="mt-4"><Button variant="outline" onClick={() => navigate(ROUTE_PATHS.ADMIN_APPLICATIONS)} className="border-midnight-20 bg-white text-midnight hover:bg-midnight-20/40">Return to queue</Button></div>}
       <Dialog open={decisionOutcome !== null} onOpenChange={(open) => { if (!open && !decision.isPending) setDecisionOutcome(null); }}>
         <DialogContent className="border-midnight-20 bg-white text-midnight sm:max-w-lg">
           <DialogHeader>

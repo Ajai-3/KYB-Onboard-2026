@@ -1,3 +1,4 @@
+import { API_ROUTES } from "@/app/api/apiRoutes";
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import apiClient from "@/app/api/AxiosInstance";
@@ -14,7 +15,7 @@ export const useSignupMutation = (setServerError?: (message: string) => void) =>
     mutationKey: ["auth", "signup"],
     mutationFn: async (payload: RegisterInput) => {
       const response = await apiClient.post<ApiResponse<SignupData>>(
-        "/auth/register",
+        API_ROUTES.AUTH_REGISTER,
         payload,
       );
       return response.data;

@@ -1,3 +1,5 @@
+import { API_ROUTES } from "@/app/api/apiRoutes";
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -22,7 +24,7 @@ export const useVerifyMutation = () => {
     mutationKey: ["auth", "verify"],
     mutationFn: async (token: string) => {
       const response = await apiClient.patch<ApiResponse<VerifyData>>(
-        "/auth/verify",
+        API_ROUTES.AUTH_VERIFY,
         undefined,
         { params: { token } },
       );
@@ -35,7 +37,7 @@ export const useVerifyMutation = () => {
         user: data.user,
       });
       toast.success("Your account is verified.");
-      navigate("/", { replace: true });
+      navigate(ROUTE_PATHS.HOME, { replace: true });
     },
     onError: (error) => {
       toast.error(

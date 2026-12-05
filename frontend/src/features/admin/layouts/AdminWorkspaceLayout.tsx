@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { useState } from "react";
 import { ArrowLeft, ClipboardList, LogOut, Menu, X } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
@@ -11,7 +12,7 @@ function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <div className="border-b border-white/10 px-5 py-6">
-        <Link to="/admin/applications" onClick={onNavigate} className="flex items-center gap-3 text-snow">
+        <Link to={ROUTE_PATHS.ADMIN_APPLICATIONS} onClick={onNavigate} className="flex items-center gap-3 text-snow">
           <span className="flex size-10 items-center justify-center rounded-ds-sm bg-lime-accent text-midnight">
             <BrandMark className="text-midnight" />
           </span>
@@ -24,7 +25,7 @@ function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
       <nav aria-label="Admin navigation" className="space-y-2 px-3 py-6">
         <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-midnight-40">Workspace</p>
         <NavLink
-          to="/admin/applications"
+          to={ROUTE_PATHS.ADMIN_APPLICATIONS}
           onClick={onNavigate}
           className={({ isActive }) => `flex items-center gap-3 rounded-ds-sm px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "bg-lime-accent text-midnight" : "text-midnight-20 hover:bg-white/5 hover:text-snow"}`}
         >
@@ -45,7 +46,7 @@ export default function AdminWorkspaceLayout() {
   const logout = useLogoutMutation();
   const user = useAppSelector((state) => state.auth.user);
   const location = useLocation();
-  const isReviewDetail = location.pathname !== "/admin/applications";
+  const isReviewDetail = location.pathname !== ROUTE_PATHS.ADMIN_APPLICATIONS;
 
   return (
     <div className="min-h-screen bg-snow text-midnight">
@@ -71,7 +72,7 @@ export default function AdminWorkspaceLayout() {
             <Button variant="outline" size="icon" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)} className="border-midnight-20 bg-white text-midnight hover:bg-midnight-20/40 lg:hidden">
               <Menu />
             </Button>
-            {isReviewDetail && <Link to="/admin/applications" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-midnight-80 hover:text-midnight"><ArrowLeft className="size-4" /><span className="hidden sm:inline">Back to queue</span><span className="sm:hidden">Queue</span></Link>}
+            {isReviewDetail && <Link to={ROUTE_PATHS.ADMIN_APPLICATIONS} className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-midnight-80 hover:text-midnight"><ArrowLeft className="size-4" /><span className="hidden sm:inline">Back to queue</span><span className="sm:hidden">Queue</span></Link>}
             {isReviewDetail && <span className="h-7 w-px bg-midnight-20" aria-hidden="true" />}
             <div>
               <p className="text-xs text-midnight-60">Reviewer workspace</p>

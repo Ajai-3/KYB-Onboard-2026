@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { ArrowRight, Building2, ClipboardList } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -110,7 +111,7 @@ export function ApplicationQueueList({
                 <TableCell><StatusBadge status={application.status} message={application.processing?.message} /></TableCell>
                 <TableCell className="pr-3 text-right sm:pr-4">
                   <Button asChild size="sm" className="h-8 gap-1.5 bg-midnight px-3 text-snow hover:bg-midnight-80">
-                    <Link to={`/admin/applications/${application.id}`}>
+                    <Link to={ROUTE_PATHS.adminApplication(application.id)}>
                       Review <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
                   </Button>

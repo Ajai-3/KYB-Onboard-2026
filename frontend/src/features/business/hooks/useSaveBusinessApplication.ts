@@ -1,3 +1,4 @@
+import { API_ROUTES } from "@/app/api/apiRoutes";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import apiClient from "@/app/api/AxiosInstance";
@@ -15,8 +16,8 @@ export function useSaveBusinessApplication() {
   return useMutation({
     mutationFn: async ({ id, details }: SaveBusinessApplicationInput) => {
       const response = id
-        ? await apiClient.patch<ApiEnvelope<{ application: BusinessApplication }>>(`/business/applications/${id}`, details)
-        : await apiClient.post<ApiEnvelope<{ application: BusinessApplication }>>("/business/applications", details);
+        ? await apiClient.patch<ApiEnvelope<{ application: BusinessApplication }>>(API_ROUTES.businessApplication(id), details)
+        : await apiClient.post<ApiEnvelope<{ application: BusinessApplication }>>(API_ROUTES.BUSINESS_APPLICATIONS, details);
       return response.data.data.application;
     },
     onSuccess: async (_application, variables) => {

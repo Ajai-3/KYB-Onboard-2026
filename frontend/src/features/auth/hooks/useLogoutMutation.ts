@@ -1,3 +1,5 @@
+import { API_ROUTES } from "@/app/api/apiRoutes";
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -16,7 +18,7 @@ export const useLogoutMutation = () => {
     mutationKey: ["auth", "logout"],
     mutationFn: async () => {
       const response = await apiClient.post<ApiResponse<Record<string, never>>>(
-        "/auth/logout",
+        API_ROUTES.AUTH_LOGOUT,
       );
       return response.data;
     },
@@ -27,7 +29,7 @@ export const useLogoutMutation = () => {
       });
       dispatch(logout());
       toast.success("You have been signed out.");
-      navigate("/auth", { replace: true });
+      navigate(ROUTE_PATHS.AUTH, { replace: true });
     },
     onError: (error) => {
       toast.error(getAuthErrorMessage(error, "Logout failed. Please try again."));

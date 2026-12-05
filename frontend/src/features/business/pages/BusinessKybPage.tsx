@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, FileCheck2, LoaderCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -93,14 +94,14 @@ export default function BusinessKybPage() {
       }
       await submitMutation.mutateAsync(application.id);
       workspace.resetApplicationForm();
-      navigate("/business/applications");
+      navigate(ROUTE_PATHS.BUSINESS_APPLICATIONS);
     } catch {
       setSubmitError("We couldn’t submit your application. Your details are still here; please try again.");
     }
   };
 
   const navigationFooter = <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-midnight-20 pt-2">
-    <Button type="button" variant="ghost" className="rounded-full text-midnight-60 hover:bg-snow hover:text-midnight" onClick={() => { if (step === 1) navigate("/"); else setStep(step - 1); }}><ArrowLeft/> {step === 1 ? "Home" : "Back"}</Button>
+    <Button type="button" variant="ghost" className="rounded-full text-midnight-60 hover:bg-snow hover:text-midnight" onClick={() => { if (step === 1) navigate(ROUTE_PATHS.HOME); else setStep(step - 1); }}><ArrowLeft/> {step === 1 ? "Home" : "Back"}</Button>
     <Button type="button" className="rounded-full bg-midnight px-5 text-snow hover:bg-midnight-80" disabled={busy} onClick={() => void (step === 1 ? continueFromDetails() : step === 2 ? continueFromDocument() : submitApplication())}>{busy ? <LoaderCircle className="animate-spin"/> : null}{step === 3 ? "Submit application" : step === 1 ? "Continue to document" : "Continue to review"}<ArrowRight/></Button>
   </div>;
 

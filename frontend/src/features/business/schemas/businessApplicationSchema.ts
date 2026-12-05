@@ -1,3 +1,4 @@
+import { BUSINESS_VALIDATION_MESSAGES } from "./validationMessages";
 import { z } from "zod";
 
 const companyNamePattern = /^[\p{L}\p{M}\s&'().,-]+$/u;
@@ -5,7 +6,7 @@ const personNamePattern = /^[\p{L}\p{M}\s'.-]+$/u;
 const registrationNumberPattern = /^[A-Z0-9]{21}$/;
 
 export const businessApplicationSchema = z.object({
-  businessName: z.string().trim().min(1, "Enter the registered business name.").max(200, "Business name must be 200 characters or fewer.").regex(companyNamePattern, "Use letters and standard punctuation only; numbers are not allowed in a business name."),
+  businessName: z.string().trim().min(1, BUSINESS_VALIDATION_MESSAGES.BUSINESS_NAME_REQUIRED).max(200, BUSINESS_VALIDATION_MESSAGES.BUSINESS_NAME_MAXIMUM).regex(companyNamePattern, BUSINESS_VALIDATION_MESSAGES.BUSINESS_NAME_FORMAT),
   registrationNumber: z.string().trim().toUpperCase().regex(registrationNumberPattern, "Enter a 21-character registration number using letters and numbers."),
   registrationExpiry: z.string().min(1, "Choose the registration expiry date.").refine((value) => /^\d{4}-\d{2}-\d{2}$/.test(value), "Enter a valid expiry date."),
   ownerName: z.string().trim().min(1, "Enter the owner or director name.").max(160, "Name must be 160 characters or fewer.").regex(personNamePattern, "Use letters and standard punctuation only; numbers are not allowed in a person’s name."),

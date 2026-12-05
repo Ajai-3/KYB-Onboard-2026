@@ -1,3 +1,4 @@
+import { ROUTE_PATHS } from "@/app/router/routePaths";
 import type { MouseEvent, ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -44,7 +45,7 @@ export const AuthLayout = ({ children }: AuthLayoutProps) => {
 
         <div className="relative z-10 flex items-center justify-between gap-3">
           <Link
-            to="/"
+            to={ROUTE_PATHS.HOME}
             className="inline-flex items-center gap-2.5 rounded-ds-xs text-snow transition-opacity duration-instant hover:opacity-85"
           >
             <BrandMark className="text-lime-accent" />
@@ -54,7 +55,7 @@ export const AuthLayout = ({ children }: AuthLayoutProps) => {
           </Link>
 
           <Link
-            to="/"
+            to={ROUTE_PATHS.HOME}
             className="inline-flex items-center gap-1.5 rounded-ds-pill border border-midnight-80 bg-midnight-95/75 px-3.5 py-1.5 text-ds-xs font-medium text-midnight-20 transition-colors duration-instant hover:border-midnight-40 hover:text-snow"
           >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
