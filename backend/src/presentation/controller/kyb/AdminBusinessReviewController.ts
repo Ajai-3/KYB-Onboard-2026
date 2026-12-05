@@ -8,6 +8,7 @@ import type { IListAdminBusinessApplicationsUseCase } from "../../../application
 import type { IGetAdminBusinessApplicationUseCase } from "../../../applications/interface/usecase/kyb/IGetAdminBusinessApplicationUseCase.js";
 import type { IDecideAdminBusinessApplicationUseCase } from "../../../applications/interface/usecase/kyb/IDecideAdminBusinessApplicationUseCase.js";
 import type { IRetryAdminBusinessApplicationVerificationUseCase } from "../../../applications/interface/usecase/kyb/IRetryAdminBusinessApplicationVerificationUseCase.js";
+import type { IGetAdminAiReviewAuditUseCase } from "../../../applications/interface/usecase/kyb/IGetAdminAiReviewAuditUseCase.js";
 import { TYPES } from "../../../infrastructure/invercify/types.js";
 import { HttpStatus } from "../../../shared/constants/HttpStatus.js";
 import { validateWithZod } from "../../../shared/utils/zodValidator.js";
@@ -15,6 +16,7 @@ import {
   applicationIdSchema,
   decisionSchema,
   reviewQueueQuerySchema,
+  aiReviewAuditQuerySchema,
 } from "../../../shared/validators/kyb/kybSchemas.js";
 import { sendResponse } from "../../../shared/utils/apiResponse.js";
 import type { IAdminBusinessReviewController } from "../../interface/kyb/IAdminBusinessReviewController.js";
@@ -30,6 +32,8 @@ export class AdminBusinessReviewController implements IAdminBusinessReviewContro
     private readonly decideApplicationUseCase: IDecideAdminBusinessApplicationUseCase,
     @inject(TYPES.IRetryAdminBusinessApplicationVerificationUseCase)
     private readonly retryVerificationUseCase: IRetryAdminBusinessApplicationVerificationUseCase,
+    @inject(TYPES.IGetAdminAiReviewAuditUseCase)
+    private readonly getAiReviewAuditUseCase: IGetAdminAiReviewAuditUseCase,
   ) {}
 
   //# ================================================================================================================
@@ -104,6 +108,22 @@ export class AdminBusinessReviewController implements IAdminBusinessReviewContro
       await this.retryVerificationUseCase.execute(applicationId, this.requireUserId(req));
       logger.info("Admin verification retry queued");
       sendResponse(res, HttpStatus.ACCEPTED, RESPONSE_MESSAGES.VERIFICATION_RETRY_QUEUED, {});
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  //# GET /api/v1/admin/applications/:applicationId/ai-audit
+  //# Returns paginated, safe metadata for each verification step.
+  getAudit = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { applicationId } = validateWithZod(applicationIdSchema, {
+        applicationId: req.params.applicationId,
+      });
+      const { page } = validateWithZod(aiReviewAuditQuerySchema, req.query);
+      const audit = await this.getAiReviewAuditUseCase.execute(applicationId, page);
+      logger.info("Admin AI review audit retrieved");
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.AI_REVIEW_AUDIT_RETRIEVED, { audit });
     } catch (error) {
       next(error);
     }

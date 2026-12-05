@@ -26,6 +26,7 @@ const ERROR_MESSAGES = {
   APPLICATION_INCOMPLETE_FOR_SUBMISSION: "Complete the application details and upload a valid document before submitting",
   APPLICATION_LOAD_AFTER_SUBMISSION_FAILED: "The application could not be loaded after submission",
   UPLOAD_REFERENCE_REQUIRED: "Document upload reference is required",
+  RATE_LIMIT_EXCEEDED: "Too many requests. Please wait before trying again.",
 } as const;
 
 export default ERROR_MESSAGES;

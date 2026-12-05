@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "AiReviewAuditEvent": {
+      "model": "AiReviewAuditEvent",
+      "namespace": "public"
+    },
     "ApplicationDecision": {
       "model": "ApplicationDecision",
       "namespace": "public"
@@ -157,6 +161,143 @@
           }
         },
         "models": {
+          "AiReviewAuditEvent": {
+            "fields": {
+              "applicationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "attempt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "details": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "jobId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "message": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "outcome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "step": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "application": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "applicationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "BusinessApplication",
+                  "namespace": "public"
+                }
+              },
+              "job": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "jobId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "VerificationJob",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "applicationId": {
+                  "column": "applicationId"
+                },
+                "attempt": {
+                  "column": "attempt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "details": {
+                  "column": "details"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "jobId": {
+                  "column": "jobId"
+                },
+                "message": {
+                  "column": "message"
+                },
+                "outcome": {
+                  "column": "outcome"
+                },
+                "step": {
+                  "column": "step"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AiReviewAuditEvent"
+            }
+          },
           "ApplicationDecision": {
             "fields": {
               "applicationId": {
@@ -747,6 +888,21 @@
               }
             },
             "relations": {
+              "aiReviewAuditEvents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "applicationId"
+                  ]
+                },
+                "to": {
+                  "model": "AiReviewAuditEvent",
+                  "namespace": "public"
+                }
+              },
               "decision": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -1208,6 +1364,21 @@
               }
             },
             "relations": {
+              "aiReviewAuditEvents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "jobId"
+                  ]
+                },
+                "to": {
+                  "model": "AiReviewAuditEvent",
+                  "namespace": "public"
+                }
+              },
               "application": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1259,6 +1430,146 @@
       "public": {
         "entries": {
           "table": {
+            "AiReviewAuditEvent": {
+              "columns": {
+                "applicationId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "attempt": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "details": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "jobId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "message": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "outcome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "step": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "AiReviewAuditEvent_applicationId_idx_8158f91a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "applicationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AiReviewAuditEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BusinessApplication"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "AiReviewAuditEvent_jobId_idx_623c8f77"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "jobId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AiReviewAuditEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "VerificationJob"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "applicationId",
+                    "createdAt"
+                  ],
+                  "name": "AiReviewAuditEvent_applicationId_createdAt_idx_9384a092",
+                  "prefix": "AiReviewAuditEvent_applicationId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "applicationId"
+                  ],
+                  "name": "AiReviewAuditEvent_applicationId_idx_8158f91a",
+                  "prefix": "AiReviewAuditEvent_applicationId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "jobId",
+                    "createdAt"
+                  ],
+                  "name": "AiReviewAuditEvent_jobId_createdAt_idx_a27795fd",
+                  "prefix": "AiReviewAuditEvent_jobId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "jobId"
+                  ],
+                  "name": "AiReviewAuditEvent_jobId_idx_623c8f77",
+                  "prefix": "AiReviewAuditEvent_jobId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "ApplicationDecision": {
               "checks": [
                 {
@@ -2250,7 +2561,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "5b624403ebe7f8ae16884a59f1d5d8999722f03956917f45f085824c09aab4f8"
+    "storageHash": "b11e5b7bbc1106c7a27f96af2b181003b2747cb74d9f6d2a117cfd5fefc018e0"
   },
   "execution": {
     "executionHash": "ca1db206ab948980eb4c846b0b2f2d095ac266f988fc0a5039aa7a1b40945695",

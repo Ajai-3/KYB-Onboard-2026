@@ -17,6 +17,7 @@ import type { IAiBusinessReviewService } from "../interface/services/IAiBusiness
 import { env } from "../../infrastructure/config/env.js";
 import type { IBusinessVerificationWorker } from "../interface/services/IBusinessVerificationWorker.js";
 import { logger } from "../../shared/utils/logger.js";
+import type { AiReviewAuditStep } from "../../domain/repositories/IBusinessApplicationRepository.js";
 
 @injectable()
 export class BusinessVerificationWorker implements IBusinessVerificationWorker {
@@ -42,6 +43,9 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
       return;
     }
 
+    await this.audit(job, attempt, "VERIFICATION", "STARTED", "Worker claimed the verification job.");
+    let currentStep: AiReviewAuditStep = "DOCUMENT_DOWNLOAD";
+
     try {
       logger.info("Loading submitted application", {
         applicationId: job.applicationId,
@@ -61,11 +65,23 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         applicationId: job.applicationId,
         contentType: record.document.contentType,
       });
+      await this.audit(job, attempt, currentStep, "STARTED", "Downloading the submitted document from object storage.", {
+        contentType: record.document.contentType,
+      });
       const document = await this.objectStorage.getObject(record.document.objectKey);
       logger.info("Document downloaded", {
         applicationId: job.applicationId,
         bytes: document.length,
         pdfSignature: document.subarray(0, 5).toString("ascii"),
+      });
+      await this.audit(job, attempt, currentStep, "COMPLETED", "Document downloaded.", {
+        contentType: record.document.contentType,
+        bytes: document.length,
+      });
+      currentStep = "TEXT_EXTRACTION";
+      await this.audit(job, attempt, currentStep, "STARTED", "Extracting text from the uploaded document.", {
+        engine: this.textExtractor.engineName,
+        contentType: record.document.contentType,
       });
       const extractedText = await this.textExtractor.extractText(document, record.document.contentType);
       logger.info("Document extraction finished", {
@@ -73,6 +89,10 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         engine: this.textExtractor.engineName,
         extractedCharacters: extractedText.length,
       });
+      await this.audit(job, attempt, currentStep,
+        "COMPLETED",
+        extractedText.trim() === "B=" ? "Text extraction returned output; the unusable marker is rejected by validation." : "Text extraction completed.",
+        { engine: this.textExtractor.engineName, characterCount: extractedText.length });
       logger.info("Verification document extracted", {
         applicationId: job.applicationId,
         jobId: job.jobId,
@@ -96,19 +116,41 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         contactEmail: record.application.contactEmail,
       };
       logger.info("Starting AI advisory review", { applicationId: job.applicationId });
+      currentStep = "AI_REVIEW";
+      await this.audit(job, attempt, currentStep, "STARTED", "Sending extracted text and submitted fields for advisory review.", {
+        model: this.aiReview.modelName,
+        extractedCharacterCount: extractedText.length,
+      });
       const aiResponse = await this.aiReview.review({
         submitted,
         extractedText,
       });
       if (aiResponse.mode === "UNAVAILABLE" || !aiResponse.extractedFields) {
+        await this.audit(job, attempt, currentStep, "FAILED", "AI review did not return extracted fields.", {
+          mode: aiResponse.mode,
+        });
         throw new ConflictError(ERROR_MESSAGES.AI_REVIEW_RESULT_INCOMPLETE);
       }
       const extractedFields = aiResponse.extractedFields;
+      await this.audit(job, attempt, currentStep, "COMPLETED", "AI advisory response received with extracted field values.", {
+        mode: aiResponse.mode,
+        recommendation: aiResponse.recommendation,
+        documentType: aiResponse.documentType,
+        populatedFieldCount: Object.values(extractedFields).filter((value) => Boolean(value?.trim())).length,
+      });
       // Gemini provides the extracted values. Compare those values with the
       // submitted form data so the review and table cannot disagree because
       // Gemini returned two different copies of the same extracted value.
+      currentStep = "FIELD_COMPARISON";
+      await this.audit(job, attempt, currentStep, "STARTED", "Comparing submitted values with the values returned by AI.");
       const comparisons = compareBusinessFields(submitted, extractedFields);
       const aiFindings = alignFindings(aiResponse, extractedFields, comparisons);
+      await this.audit(job, attempt, currentStep, "COMPLETED", "Field comparison completed.", {
+        rowCount: comparisons.length,
+        matchCount: comparisons.filter((item) => item.result === COMPARISON_RESULT.MATCH).length,
+        mismatchCount: comparisons.filter((item) => item.result === COMPARISON_RESULT.MISMATCH).length,
+        missingCount: comparisons.filter((item) => item.result === COMPARISON_RESULT.MISSING).length,
+      });
       logger.info("AI advisory review finished", {
         applicationId: job.applicationId,
         mode: aiFindings.mode,
@@ -116,6 +158,8 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         comparisonRows: comparisons.length,
       });
 
+      currentStep = "REVIEW_SAVE";
+      await this.audit(job, attempt, currentStep, "STARTED", "Saving AI findings and comparison rows.");
       await this.repository.saveVerificationResult({
         applicationId: job.applicationId,
         jobId: job.jobId,
@@ -128,6 +172,13 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
       });
       logger.info("Verification result saved", { applicationId: job.applicationId });
     } catch (error) {
+      await this.audit(job, attempt, currentStep, "FAILED", "Verification step failed.", {
+        errorCode: error instanceof ConflictError && error.message === ERROR_MESSAGES.OCR_OUTPUT_UNUSABLE
+          ? "OCR_OUTPUT_UNUSABLE"
+          : error instanceof ConflictError && error.message === ERROR_MESSAGES.AI_REVIEW_RESULT_INCOMPLETE
+            ? "AI_REVIEW_RESULT_INCOMPLETE"
+            : "VERIFICATION_PROCESSING_FAILED",
+      });
       logger.error("Verification processing failed", {
         applicationId: job.applicationId,
         jobId: job.jobId,
@@ -157,6 +208,35 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         env.kyb.maxAttempts,
         retryAt,
       );
+    }
+  }
+
+  private async audit(
+    job: VerificationJobPayload,
+    attempt: number,
+    step: AiReviewAuditStep,
+    outcome: "STARTED" | "COMPLETED" | "FAILED" | "SKIPPED" | "RETRY_SCHEDULED",
+    message: string,
+    details?: Record<string, string | number | boolean | null>,
+  ): Promise<void> {
+    try {
+      await this.repository.recordAiReviewAuditEvent({
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+        attempt,
+        step,
+        outcome,
+        message,
+        details,
+      });
+    } catch (error) {
+      logger.error("Could not persist AI review audit event", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+        step,
+        outcome,
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 

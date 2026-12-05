@@ -16,6 +16,7 @@ const RESPONSE_MESSAGES = {
   REVIEW_APPLICATIONS_RETRIEVED: "Review applications retrieved",
   DECISION_SAVED: "Decision saved",
   VERIFICATION_RETRY_QUEUED: "Verification retry queued",
+  AI_REVIEW_AUDIT_RETRIEVED: "AI review audit retrieved",
 } as const;
 
 export default RESPONSE_MESSAGES;

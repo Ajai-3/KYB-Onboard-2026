@@ -79,3 +79,20 @@ export interface OwnedApplicationPageDTO {
   statusCounts: { all: number; review: number; verified: number; rejected: number };
   pageInfo: { page: number; pageSize: number; total: number; totalPages: number };
 }
+
+export interface AdminAiReviewAuditEventDTO {
+  id: string;
+  jobId: string;
+  attempt: number;
+  step: string;
+  outcome: string;
+  message: string;
+  details: Record<string, string | number | boolean | null> | null;
+  createdAt: string;
+}
+
+export interface AdminAiReviewAuditPageDTO {
+  applicationId: string;
+  events: AdminAiReviewAuditEventDTO[];
+  pageInfo: { page: number; pageSize: number; total: number; totalPages: number };
+}

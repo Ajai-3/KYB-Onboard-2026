@@ -193,6 +193,7 @@ All routes below require a bearer access token with the `ADMIN` role and an `ACT
 |---|---|
 | `GET /api/v1/admin/applications` | List and filter the review queue. |
 | `GET /api/v1/admin/applications/:applicationId` | Get application, document, AI review and decision details. |
+| `GET /api/v1/admin/applications/:applicationId/ai-audit` | Get paginated verification-step audit events for one application. |
 | `POST /api/v1/admin/applications/:applicationId/decision` | Approve or reject an AI-reviewed application. |
 | `POST /api/v1/admin/applications/:applicationId/retry` | Queue another verification attempt when allowed. |
 
@@ -237,6 +238,37 @@ The admin queue and detail endpoints include `review` data when available. The q
 Success: `200 OK`; `data.application` contains the application response. The review has extracted fields, deterministic field comparisons, AI findings, extracted document text, OCR engine, and Gemini model.
 
 AI finding fields include `documentType`, `expectedDocument`, `missingFields`, `inconsistencies`, `suspiciousSignals`, `summary`, `recommendation` (`CLEAR` or `NEEDS_ATTENTION`), `authenticityDisclaimer`, and `mode` (`LIVE`, `MOCK`, or `UNAVAILABLE`). AI findings are advisory; the decision endpoint is a separate human action.
+
+#### Get the AI verification audit
+
+`GET /api/v1/admin/applications/:applicationId/ai-audit?page=1`
+
+Returns the recorded processing steps for that application's verification job, grouped by attempt in the frontend. Events are ordered newest first by the API; each event includes its attempt number and timestamp.
+
+Query parameter: `page` is a positive integer and defaults to `1`. The backend returns up to **50 events per page**.
+
+Success: `200 OK`; `data.audit` contains:
+
+```json
+{
+  "applicationId": "11111111-1111-4111-8111-111111111111",
+  "events": [
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "jobId": "33333333-3333-4333-8333-333333333333",
+      "attempt": 2,
+      "step": "AI_REVIEW",
+      "outcome": "COMPLETED",
+      "message": "AI advisory review completed.",
+      "details": { "mode": "LIVE" },
+      "createdAt": "2026-12-05T16:04:00.000Z"
+    }
+  ],
+  "pageInfo": { "page": 1, "pageSize": 50, "total": 1, "totalPages": 1 }
+}
+```
+
+`details` can be `null` or a JSON object containing safe metadata. The audit records processing steps and outcomes; it does not replace the saved AI review or the admin's final decision. An unknown application returns `404 Not Found`; the route requires an active admin token as described above.
 
 #### Approve or reject
 

@@ -5,4 +5,5 @@ export interface IAdminBusinessReviewController {
   get: RequestHandler;
   decide: RequestHandler;
   retry: RequestHandler;
+  getAudit: RequestHandler;
 }

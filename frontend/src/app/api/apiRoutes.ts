@@ -13,4 +13,5 @@ export const API_ROUTES = {
   adminApplication: (id: string | undefined) => `/admin/applications/${id}`,
   adminDecision: (id: string | undefined) => `/admin/applications/${id}/decision`,
   adminRetry: (id: string | undefined) => `/admin/applications/${id}/retry`,
+  adminAiReviewAudit: (id: string | undefined) => `/admin/applications/${id}/ai-audit`,
 } as const;

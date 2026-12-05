@@ -1,0 +1,347 @@
+[
+  {
+    "id": "table.AiReviewAuditEvent",
+    "label": "Create table \"AiReviewAuditEvent\"",
+    "summary": "Creates table \"AiReviewAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AiReviewAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AiReviewAuditEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AiReviewAuditEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AiReviewAuditEvent\"",
+        "sql": "CREATE TABLE \"public\".\"AiReviewAuditEvent\" (\n  \"applicationId\" text NOT NULL,\n  \"attempt\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"details\" jsonb,\n  \"id\" text NOT NULL,\n  \"jobId\" text NOT NULL,\n  \"message\" text NOT NULL,\n  \"outcome\" text NOT NULL,\n  \"step\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AiReviewAuditEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AiReviewAuditEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.AiReviewAuditEvent.AiReviewAuditEvent_applicationId_createdAt_idx_9384a092",
+    "label": "Create index \"AiReviewAuditEvent_applicationId_createdAt_idx_9384a092\" on \"AiReviewAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiReviewAuditEvent_applicationId_createdAt_idx_9384a092",
+        "table": "AiReviewAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiReviewAuditEvent_applicationId_createdAt_idx_9384a092\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent_applicationId_createdAt_idx_9384a092\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AiReviewAuditEvent_applicationId_createdAt_idx_9384a092\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiReviewAuditEvent_applicationId_createdAt_idx_9384a092\"",
+        "sql": "CREATE INDEX \"AiReviewAuditEvent_applicationId_createdAt_idx_9384a092\" ON \"public\".\"AiReviewAuditEvent\" (\"applicationId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiReviewAuditEvent_applicationId_createdAt_idx_9384a092\" exists on \"AiReviewAuditEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent_applicationId_createdAt_idx_9384a092\"",
+          "i",
+          "I",
+          "\"public\".\"AiReviewAuditEvent\"",
+          "btree",
+          "[\"applicationId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AiReviewAuditEvent.AiReviewAuditEvent_applicationId_idx_8158f91a",
+    "label": "Create index \"AiReviewAuditEvent_applicationId_idx_8158f91a\" on \"AiReviewAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiReviewAuditEvent_applicationId_idx_8158f91a",
+        "table": "AiReviewAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiReviewAuditEvent_applicationId_idx_8158f91a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent_applicationId_idx_8158f91a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AiReviewAuditEvent_applicationId_idx_8158f91a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiReviewAuditEvent_applicationId_idx_8158f91a\"",
+        "sql": "CREATE INDEX \"AiReviewAuditEvent_applicationId_idx_8158f91a\" ON \"public\".\"AiReviewAuditEvent\" (\"applicationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiReviewAuditEvent_applicationId_idx_8158f91a\" exists on \"AiReviewAuditEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent_applicationId_idx_8158f91a\"",
+          "i",
+          "I",
+          "\"public\".\"AiReviewAuditEvent\"",
+          "btree",
+          "[\"applicationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AiReviewAuditEvent.AiReviewAuditEvent_jobId_createdAt_idx_a27795fd",
+    "label": "Create index \"AiReviewAuditEvent_jobId_createdAt_idx_a27795fd\" on \"AiReviewAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiReviewAuditEvent_jobId_createdAt_idx_a27795fd",
+        "table": "AiReviewAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiReviewAuditEvent_jobId_createdAt_idx_a27795fd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent_jobId_createdAt_idx_a27795fd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AiReviewAuditEvent_jobId_createdAt_idx_a27795fd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiReviewAuditEvent_jobId_createdAt_idx_a27795fd\"",
+        "sql": "CREATE INDEX \"AiReviewAuditEvent_jobId_createdAt_idx_a27795fd\" ON \"public\".\"AiReviewAuditEvent\" (\"jobId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiReviewAuditEvent_jobId_createdAt_idx_a27795fd\" exists on \"AiReviewAuditEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent_jobId_createdAt_idx_a27795fd\"",
+          "i",
+          "I",
+          "\"public\".\"AiReviewAuditEvent\"",
+          "btree",
+          "[\"jobId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AiReviewAuditEvent.AiReviewAuditEvent_jobId_idx_623c8f77",
+    "label": "Create index \"AiReviewAuditEvent_jobId_idx_623c8f77\" on \"AiReviewAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiReviewAuditEvent_jobId_idx_623c8f77",
+        "table": "AiReviewAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiReviewAuditEvent_jobId_idx_623c8f77\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent_jobId_idx_623c8f77\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AiReviewAuditEvent_jobId_idx_623c8f77\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiReviewAuditEvent_jobId_idx_623c8f77\"",
+        "sql": "CREATE INDEX \"AiReviewAuditEvent_jobId_idx_623c8f77\" ON \"public\".\"AiReviewAuditEvent\" (\"jobId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiReviewAuditEvent_jobId_idx_623c8f77\" exists on \"AiReviewAuditEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AiReviewAuditEvent_jobId_idx_623c8f77\"",
+          "i",
+          "I",
+          "\"public\".\"AiReviewAuditEvent\"",
+          "btree",
+          "[\"jobId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AiReviewAuditEvent.AiReviewAuditEvent_applicationId_fkey",
+    "label": "Add foreign key \"AiReviewAuditEvent_applicationId_fkey\" on \"AiReviewAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AiReviewAuditEvent_applicationId_fkey",
+        "table": "AiReviewAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AiReviewAuditEvent_applicationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AiReviewAuditEvent_applicationId_fkey",
+          "public",
+          "\"public\".\"AiReviewAuditEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AiReviewAuditEvent_applicationId_fkey\" on \"AiReviewAuditEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AiReviewAuditEvent_applicationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AiReviewAuditEvent\"\nADD CONSTRAINT \"AiReviewAuditEvent_applicationId_fkey\"\nFOREIGN KEY (\"applicationId\")\nREFERENCES \"public\".\"BusinessApplication\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AiReviewAuditEvent_applicationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AiReviewAuditEvent_applicationId_fkey",
+          "public",
+          "\"public\".\"AiReviewAuditEvent\"",
+          "f",
+          "[\"applicationId\"]",
+          "\"public\".\"BusinessApplication\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AiReviewAuditEvent.AiReviewAuditEvent_jobId_fkey",
+    "label": "Add foreign key \"AiReviewAuditEvent_jobId_fkey\" on \"AiReviewAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AiReviewAuditEvent_jobId_fkey",
+        "table": "AiReviewAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AiReviewAuditEvent_jobId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AiReviewAuditEvent_jobId_fkey",
+          "public",
+          "\"public\".\"AiReviewAuditEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AiReviewAuditEvent_jobId_fkey\" on \"AiReviewAuditEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AiReviewAuditEvent_jobId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AiReviewAuditEvent\"\nADD CONSTRAINT \"AiReviewAuditEvent_jobId_fkey\"\nFOREIGN KEY (\"jobId\")\nREFERENCES \"public\".\"VerificationJob\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AiReviewAuditEvent_jobId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AiReviewAuditEvent_jobId_fkey",
+          "public",
+          "\"public\".\"AiReviewAuditEvent\"",
+          "f",
+          "[\"jobId\"]",
+          "\"public\".\"VerificationJob\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

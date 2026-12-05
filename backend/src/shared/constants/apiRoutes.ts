@@ -4,6 +4,7 @@ export const API_ROUTES = {
   AUTH_BASE: "/api/v1/auth",
   BUSINESS_APPLICATIONS_BASE: "/api/v1/business/applications",
   ADMIN_APPLICATIONS_BASE: "/api/v1/admin/applications",
+  API_V1_BASE: "/api/v1",
   ROOT: "/",
   AUTH: {
     LOGIN: "/login",
@@ -19,5 +20,6 @@ export const API_ROUTES = {
     SUBMIT: "/:applicationId/submit",
     DECISION: "/:applicationId/decision",
     RETRY: "/:applicationId/retry",
+    AI_AUDIT: "/:applicationId/ai-audit",
   },
 } as const;

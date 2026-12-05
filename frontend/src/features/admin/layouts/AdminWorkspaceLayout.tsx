@@ -1,7 +1,7 @@
 import { ROUTE_PATHS } from "@/app/router/routePaths";
 import { useState } from "react";
 import { ArrowLeft, ClipboardList, LogOut, Menu, X } from "lucide-react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useMatch } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/common/ConfirmationDialog";
@@ -46,7 +46,11 @@ export default function AdminWorkspaceLayout() {
   const logout = useLogoutMutation();
   const user = useAppSelector((state) => state.auth.user);
   const location = useLocation();
+  const auditMatch = useMatch(ROUTE_PATHS.ADMIN_AI_AUDIT_PATTERN);
+  const applicationId = auditMatch?.params.applicationId;
   const isReviewDetail = location.pathname !== ROUTE_PATHS.ADMIN_APPLICATIONS;
+  const isAuditPage = location.pathname.endsWith("/ai-audit");
+  const backPath = isAuditPage && applicationId ? ROUTE_PATHS.adminApplication(applicationId) : ROUTE_PATHS.ADMIN_APPLICATIONS;
 
   return (
     <div className="min-h-screen bg-snow text-midnight">
@@ -72,11 +76,11 @@ export default function AdminWorkspaceLayout() {
             <Button variant="outline" size="icon" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)} className="border-midnight-20 bg-white text-midnight hover:bg-midnight-20/40 lg:hidden">
               <Menu />
             </Button>
-            {isReviewDetail && <Link to={ROUTE_PATHS.ADMIN_APPLICATIONS} className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-midnight-80 hover:text-midnight"><ArrowLeft className="size-4" /><span className="hidden sm:inline">Back to queue</span><span className="sm:hidden">Queue</span></Link>}
+            {isReviewDetail && <Link to={backPath} className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-midnight-80 hover:text-midnight"><ArrowLeft className="size-4" /><span className="hidden sm:inline">{isAuditPage ? "Back to application" : "Back to queue"}</span><span className="sm:hidden">{isAuditPage ? "Review" : "Queue"}</span></Link>}
             {isReviewDetail && <span className="h-7 w-px bg-midnight-20" aria-hidden="true" />}
             <div>
               <p className="text-xs text-midnight-60">Reviewer workspace</p>
-              <p className="text-sm font-semibold">{isReviewDetail ? "Application review" : "Applications"}</p>
+              <p className="text-sm font-semibold">{isAuditPage ? "AI audit trail" : isReviewDetail ? "Application review" : "Applications"}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">

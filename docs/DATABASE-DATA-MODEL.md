@@ -1,6 +1,6 @@
 # KYB Onboarding Database Data Model
 
-This document describes the eight tables in the KYB Onboard PostgreSQL contract, their fields, types, constraints, and relationships. It is based on `backend/prisma/contract.prisma`.
+This document describes the nine tables in the KYB Onboard PostgreSQL contract, their fields, types, constraints, and relationships. It is based on `backend/prisma/contract.prisma`.
 
 ## Relationship diagram
 
@@ -14,6 +14,8 @@ erDiagram
   BusinessApplication ||--o{ ApplicationStatusEvent : records
   User o|--o{ ApplicationStatusEvent : acts
   BusinessApplication ||--o| VerificationJob : queues
+  BusinessApplication ||--o{ AiReviewAuditEvent : records
+  VerificationJob ||--o{ AiReviewAuditEvent : contains
 
   User {
     integer id PK
@@ -85,6 +87,17 @@ erDiagram
     integer attempts
     text lastErrorCode
     timestamptz updatedAt
+  }
+  AiReviewAuditEvent {
+    text id PK
+    text applicationId FK
+    text jobId FK
+    integer attempt
+    text step
+    text outcome
+    text message
+    jsonb details
+    timestamptz createdAt
   }
   OutboxEvent {
     text id PK
@@ -239,6 +252,24 @@ Stores durable messages to publish to RabbitMQ/CloudAMQP. It lets the API commit
 
 Index: `(publishedAt, availableAt)` for finding publishable events. This table intentionally has no foreign key: the identifiers are carried in `payload`, and the broker message is not the source of truth for application state.
 
+### `AiReviewAuditEvent`
+
+Stores each step of an application's verification attempts. It is an append-only processing history for the admin audit view; the final AI review remains in `ApplicationReview`.
+
+| Field | Type | Rules / purpose |
+| --- | --- | --- |
+| `id` | String (`text`) | Primary key; application-generated UUID. |
+| `applicationId` | String (`text`) | Required FK to `BusinessApplication.id`. |
+| `jobId` | String (`text`) | Required FK to `VerificationJob.id`. |
+| `attempt` | Integer (`int`) | Verification attempt number. |
+| `step` | String (`text`) | Processing stage, such as worker claim, document download, text extraction, AI review, or review save. |
+| `outcome` | String (`text`) | Step state, such as `STARTED`, `COMPLETED`, `FAILED`, `RETRY_SCHEDULED`, or `SKIPPED`. |
+| `message` | String (`text`) | Human-readable event description. |
+| `details` | JSON (`jsonb`) | Nullable structured metadata for the step. |
+| `createdAt` | DateTime (`timestamptz`) | Event time; defaults to now. |
+
+Indexes: `(applicationId)`, `(applicationId, createdAt)`, `(jobId)`, and `(jobId, createdAt)` for filtering and ordered audit lookup. Deleting the application or job cascades to its audit events.
+
 ## Index and uniqueness inventory
 
 In addition to each table's primary-key index and the unique indexes listed below, the generated migration contract contains these indexes:
@@ -253,6 +284,7 @@ In addition to each table's primary-key index and the unique indexes listed belo
 | `ApplicationStatusEvent` | `(applicationId)`, `(actorUserId)`, `(applicationId, createdAt)`. |
 | `VerificationJob` | Unique `applicationId`. |
 | `OutboxEvent` | `(publishedAt, availableAt)`. |
+| `AiReviewAuditEvent` | `(applicationId)`, `(applicationId, createdAt)`, `(jobId)`, `(jobId, createdAt)`. |
 
 
 ## Relationship summary
@@ -267,6 +299,8 @@ In addition to each table's primary-key index and the unique indexes listed belo
 | `BusinessApplication` → `ApplicationStatusEvent` | One to many | Each event records a workflow status and timestamp. |
 | `User` → `ApplicationStatusEvent` | One to many, optional actor | `actorUserId` is nullable for system-generated transitions. |
 | `BusinessApplication` → `VerificationJob` | One to zero-or-one | `VerificationJob.applicationId` is unique. |
+| `BusinessApplication` → `AiReviewAuditEvent` | One to many | Every audit event belongs to one application. |
+| `VerificationJob` → `AiReviewAuditEvent` | One to many | Each job can have multiple step events across its attempts. |
 | `OutboxEvent` → verification job/application | Payload reference only | The outbox stores identifiers in JSONB, without relational foreign keys. |
 
 ## Migration note

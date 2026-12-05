@@ -73,6 +73,7 @@ model BusinessApplication {
   decision           ApplicationDecision?
   statusEvents       ApplicationStatusEvent[]
   verificationJob    VerificationJob?
+  aiReviewAuditEvents AiReviewAuditEvent[]
 
   @@index([ownerId, createdAt])
   @@index([status, createdAt])
@@ -144,6 +145,25 @@ model VerificationJob {
   updatedAt     DateTime              @default(now())
 
   application   BusinessApplication   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  aiReviewAuditEvents AiReviewAuditEvent[]
+}
+
+model AiReviewAuditEvent {
+  id            String             @id
+  applicationId String
+  jobId         String
+  attempt       Int
+  step          String
+  outcome       String
+  message       String
+  details       Json(storage: jsonb)?
+  createdAt     DateTime           @default(now())
+
+  application   BusinessApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  job           VerificationJob     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+  @@index([jobId, createdAt])
 }
 
 model OutboxEvent {

@@ -18,6 +18,7 @@ export const TYPES = {
   ISubmitBusinessApplicationUseCase: Symbol.for("ISubmitBusinessApplicationUseCase"),
   IListAdminBusinessApplicationsUseCase: Symbol.for("IListAdminBusinessApplicationsUseCase"),
   IGetAdminBusinessApplicationUseCase: Symbol.for("IGetAdminBusinessApplicationUseCase"),
+  IGetAdminAiReviewAuditUseCase: Symbol.for("IGetAdminAiReviewAuditUseCase"),
   IDecideAdminBusinessApplicationUseCase: Symbol.for("IDecideAdminBusinessApplicationUseCase"),
   IRetryAdminBusinessApplicationVerificationUseCase: Symbol.for("IRetryAdminBusinessApplicationVerificationUseCase"),
   IBusinessApplicationController: Symbol.for("IBusinessApplicationController"),

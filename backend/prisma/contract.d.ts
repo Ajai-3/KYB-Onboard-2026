@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5b624403ebe7f8ae16884a59f1d5d8999722f03956917f45f085824c09aab4f8'>;
+  StorageHashBase<'b11e5b7bbc1106c7a27f96af2b181003b2747cb74d9f6d2a117cfd5fefc018e0'>;
 export type ExecutionHash =
   ExecutionHashBase<'ca1db206ab948980eb4c846b0b2f2d095ac266f988fc0a5039aa7a1b40945695'>;
 export type ProfileHash =
@@ -442,6 +442,20 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_AiReviewAuditEvent = {
+    applicationId: FieldOutputTypes['public']['AiReviewAuditEvent']['applicationId'];
+    attempt: FieldOutputTypes['public']['AiReviewAuditEvent']['attempt'];
+    createdAt: FieldOutputTypes['public']['AiReviewAuditEvent']['createdAt'];
+    details: FieldOutputTypes['public']['AiReviewAuditEvent']['details'];
+    id: FieldOutputTypes['public']['AiReviewAuditEvent']['id'];
+    jobId: FieldOutputTypes['public']['AiReviewAuditEvent']['jobId'];
+    message: FieldOutputTypes['public']['AiReviewAuditEvent']['message'];
+    outcome: FieldOutputTypes['public']['AiReviewAuditEvent']['outcome'];
+    step: FieldOutputTypes['public']['AiReviewAuditEvent']['step'];
+    application: public_BusinessApplication;
+    job: public_VerificationJob;
+    readonly [RelationKeys]?: 'application' | 'job';
+  };
   export type public_ApplicationDecision = {
     applicationId: FieldOutputTypes['public']['ApplicationDecision']['applicationId'];
     createdAt: FieldOutputTypes['public']['ApplicationDecision']['createdAt'];
@@ -504,6 +518,7 @@ export namespace Models {
     status: FieldOutputTypes['public']['BusinessApplication']['status'];
     submittedAt: FieldOutputTypes['public']['BusinessApplication']['submittedAt'];
     updatedAt: FieldOutputTypes['public']['BusinessApplication']['updatedAt'];
+    aiReviewAuditEvents: public_AiReviewAuditEvent[];
     decision: public_ApplicationDecision | null;
     documents: public_ApplicationDocument[];
     owner: public_User;
@@ -511,7 +526,13 @@ export namespace Models {
     statusEvents: public_ApplicationStatusEvent[];
     verificationJob: public_VerificationJob | null;
     readonly [RelationKeys]?:
-      'decision' | 'documents' | 'owner' | 'review' | 'statusEvents' | 'verificationJob';
+      | 'aiReviewAuditEvents'
+      | 'decision'
+      | 'documents'
+      | 'owner'
+      | 'review'
+      | 'statusEvents'
+      | 'verificationJob';
   };
   export type public_OutboxEvent = {
     attempts: FieldOutputTypes['public']['OutboxEvent']['attempts'];
@@ -546,13 +567,15 @@ export namespace Models {
     lastErrorCode: FieldOutputTypes['public']['VerificationJob']['lastErrorCode'];
     status: FieldOutputTypes['public']['VerificationJob']['status'];
     updatedAt: FieldOutputTypes['public']['VerificationJob']['updatedAt'];
+    aiReviewAuditEvents: public_AiReviewAuditEvent[];
     application: public_BusinessApplication;
-    readonly [RelationKeys]?: 'application';
+    readonly [RelationKeys]?: 'aiReviewAuditEvents' | 'application';
   };
 }
 
 export declare const models: {
   public: {
+    AiReviewAuditEvent: Models.public_AiReviewAuditEvent;
     ApplicationDecision: Models.public_ApplicationDecision;
     ApplicationDocument: Models.public_ApplicationDocument;
     ApplicationReview: Models.public_ApplicationReview;
@@ -582,6 +605,120 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly AiReviewAuditEvent: {
+              columns: {
+                readonly applicationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly attempt: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly details: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly jobId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly message: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly outcome: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly step: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'AiReviewAuditEvent_applicationId_createdAt_idx_9384a092';
+                  readonly prefix: 'AiReviewAuditEvent_applicationId_createdAt_idx';
+                  readonly columns: readonly ['applicationId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'AiReviewAuditEvent_applicationId_idx_8158f91a';
+                  readonly prefix: 'AiReviewAuditEvent_applicationId_idx';
+                  readonly columns: readonly ['applicationId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'AiReviewAuditEvent_jobId_createdAt_idx_a27795fd';
+                  readonly prefix: 'AiReviewAuditEvent_jobId_createdAt_idx';
+                  readonly columns: readonly ['jobId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'AiReviewAuditEvent_jobId_idx_623c8f77';
+                  readonly prefix: 'AiReviewAuditEvent_jobId_idx';
+                  readonly columns: readonly ['jobId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AiReviewAuditEvent';
+                    readonly columns: readonly ['applicationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BusinessApplication';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AiReviewAuditEvent';
+                    readonly columns: readonly ['jobId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'VerificationJob';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly ApplicationDecision: {
               columns: {
                 readonly applicationId: {
@@ -1319,6 +1456,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly AiReviewAuditEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AiReviewAuditEvent';
+    };
     readonly ApplicationDecision: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ApplicationDecision';
@@ -1353,6 +1494,91 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly AiReviewAuditEvent: {
+            readonly fields: {
+              readonly applicationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly attempt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly details: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly jobId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly message: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly outcome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly step: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly application: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BusinessApplication';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['applicationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly job: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'VerificationJob';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['jobId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'AiReviewAuditEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly applicationId: { readonly column: 'applicationId' };
+                readonly attempt: { readonly column: 'attempt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly details: { readonly column: 'details' };
+                readonly id: { readonly column: 'id' };
+                readonly jobId: { readonly column: 'jobId' };
+                readonly message: { readonly column: 'message' };
+                readonly outcome: { readonly column: 'outcome' };
+                readonly step: { readonly column: 'step' };
+              };
+            };
+          };
           readonly ApplicationDecision: {
             readonly fields: {
               readonly applicationId: {
@@ -1706,6 +1932,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly aiReviewAuditEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AiReviewAuditEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['applicationId'];
+                };
+              };
               readonly decision: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1990,6 +2227,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly aiReviewAuditEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AiReviewAuditEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['jobId'];
+                };
+              };
               readonly application: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;

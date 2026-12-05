@@ -19,6 +19,8 @@ import {
   type VerificationEventType,
 } from "../../domain/types/application.types.js";
 import type {
+  AiReviewAuditEventInput,
+  AiReviewAuditPage,
   BusinessApplicationRecord,
   CreateDraftInput,
   CreateUploadInput,
@@ -251,6 +253,56 @@ export class BusinessApplicationRepository
       .where({ id: applicationId })
       .first();
     return application ? this.toRecord(application as Models.public_BusinessApplication) : null;
+  }
+
+  async recordAiReviewAuditEvent(input: AiReviewAuditEventInput): Promise<void> {
+    await db.orm.public.AiReviewAuditEvent.create({
+      id: randomUUID(),
+      applicationId: input.applicationId,
+      jobId: input.jobId,
+      attempt: input.attempt,
+      step: input.step,
+      outcome: input.outcome,
+      message: input.message,
+      details: input.details ? input.details as unknown as JsonValue : null,
+      createdAt: new Date(),
+    });
+  }
+
+  async listAiReviewAuditEvents(
+    applicationId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<AiReviewAuditPage | null> {
+    const application = await db.orm.public.BusinessApplication.where({ id: applicationId }).first();
+    if (!application) return null;
+
+    const query = db.orm.public.AiReviewAuditEvent.where({ applicationId });
+    const [rows, aggregate] = await Promise.all([
+      query.orderBy([(event) => event.createdAt.desc(), (event) => event.id.desc()])
+        .limit(pageSize)
+        .offset((page - 1) * pageSize)
+        .all(),
+      db.orm.public.AiReviewAuditEvent.where({ applicationId })
+        .aggregate((item) => ({ total: item.count() })),
+    ]);
+
+    return {
+      events: rows.map((row) => ({
+        id: row.id,
+        applicationId: row.applicationId,
+        jobId: row.jobId,
+        attempt: row.attempt,
+        step: row.step as AiReviewAuditEventInput["step"],
+        outcome: row.outcome as AiReviewAuditEventInput["outcome"],
+        message: row.message,
+        details: row.details as AiReviewAuditPage["events"][number]["details"],
+        createdAt: row.createdAt,
+      })),
+      total: Number(aggregate.total),
+      page,
+      pageSize,
+    };
   }
 
   async createUpload(input: CreateUploadInput): Promise<ApplicationDocumentEntity> {
@@ -516,6 +568,21 @@ export class BusinessApplicationRepository
         status: nextStatus,
         createdAt: now,
       });
+      await tx.orm.public.AiReviewAuditEvent.create({
+        id: randomUUID(),
+        applicationId: input.applicationId,
+        jobId: input.jobId,
+        attempt: job.attempts,
+        step: "REVIEW_SAVE",
+        outcome: aiCompleted ? "COMPLETED" : "FAILED",
+        message: aiCompleted ? "AI findings and field comparisons were saved." : "AI findings were unavailable; application marked as failed.",
+        details: {
+          recommendation: input.aiFindings.recommendation,
+          mode: input.aiFindings.mode,
+          comparisonCount: input.comparisons.length,
+        },
+        createdAt: now,
+      });
     });
   }
 
@@ -552,6 +619,12 @@ export class BusinessApplicationRepository
           lastError: null,
           createdAt: now,
         });
+        await tx.orm.public.AiReviewAuditEvent.create({
+          id: randomUUID(), applicationId, jobId, attempt: job.attempts,
+          step: "VERIFICATION", outcome: "RETRY_SCHEDULED",
+          message: "Verification failed and another attempt was scheduled.",
+          details: { errorCode, retryAt: retryAt.toISOString(), maxAttempts }, createdAt: now,
+        });
         return;
       }
 
@@ -581,6 +654,12 @@ export class BusinessApplicationRepository
         attempts: 0,
         lastError: errorCode,
         createdAt: now,
+      });
+      await tx.orm.public.AiReviewAuditEvent.create({
+        id: randomUUID(), applicationId, jobId, attempt: job.attempts,
+        step: "VERIFICATION", outcome: "FAILED",
+        message: "Verification reached a terminal failure and was moved to the dead-letter flow.",
+        details: { errorCode, maxAttempts }, createdAt: now,
       });
     });
   }

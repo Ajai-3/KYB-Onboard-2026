@@ -13,6 +13,7 @@ import BusinessWorkspaceLayout from "@/features/business/layouts/BusinessWorkspa
 import AdminApplicationsPage from "@/features/admin/pages/AdminApplicationsPage";
 import AdminWorkspaceLayout from "@/features/admin/layouts/AdminWorkspaceLayout";
 import AdminApplicationReviewPage from "@/features/admin/pages/AdminApplicationReviewPage";
+import AdminAiAuditPage from "@/features/admin/pages/AdminAiAuditPage";
 
 export const router = createBrowserRouter([
   {
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
           { path: ROUTE_PATHS.ADMIN_ROOT_SEGMENT, element: <Navigate to={ROUTE_PATHS.ADMIN_APPLICATIONS} replace /> },
           { element: <AdminWorkspaceLayout />, children: [
             { path: ROUTE_PATHS.ADMIN_APPLICATIONS.slice(1), Component: AdminApplicationsPage },
+            { path: ROUTE_PATHS.ADMIN_AI_AUDIT_PATTERN.slice(1), Component: AdminAiAuditPage },
             { path: ROUTE_PATHS.ADMIN_APPLICATIONS_PATTERN.slice(1), Component: AdminApplicationReviewPage },
           ] },
         ],

@@ -59,6 +59,46 @@ export interface OwnedApplicationPage {
   pageSize: number;
 }
 
+export type AiReviewAuditStep =
+  | "DOCUMENT_DOWNLOAD"
+  | "TEXT_EXTRACTION"
+  | "AI_REVIEW"
+  | "FIELD_COMPARISON"
+  | "REVIEW_SAVE"
+  | "VERIFICATION";
+
+export type AiReviewAuditOutcome =
+  | "STARTED"
+  | "COMPLETED"
+  | "FAILED"
+  | "SKIPPED"
+  | "RETRY_SCHEDULED";
+
+export type AiReviewAuditDetails = Record<string, string | number | boolean | null>;
+
+export interface AiReviewAuditEventInput {
+  applicationId: string;
+  jobId: string;
+  attempt: number;
+  step: AiReviewAuditStep;
+  outcome: AiReviewAuditOutcome;
+  message: string;
+  details?: AiReviewAuditDetails;
+}
+
+export interface AiReviewAuditEventRecord extends Omit<AiReviewAuditEventInput, "details"> {
+  id: string;
+  details: AiReviewAuditDetails | null;
+  createdAt: Date;
+}
+
+export interface AiReviewAuditPage {
+  events: AiReviewAuditEventRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export interface CreateDraftInput extends BusinessDetails {
   ownerId: number;
 }
@@ -103,6 +143,8 @@ export interface IBusinessApplicationRepository {
     search?: string;
   }): Promise<ReviewQueuePage>;
   findForReview(applicationId: string): Promise<BusinessApplicationRecord | null>;
+  recordAiReviewAuditEvent(input: AiReviewAuditEventInput): Promise<void>;
+  listAiReviewAuditEvents(applicationId: string, page: number, pageSize: number): Promise<AiReviewAuditPage | null>;
   createUpload(input: CreateUploadInput): Promise<ApplicationDocumentEntity>;
   findPendingUpload(
     applicationId: string,

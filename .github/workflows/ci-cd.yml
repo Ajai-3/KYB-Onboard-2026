@@ -45,6 +45,14 @@ jobs:
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
 
+      - name: Build and publish migration runner
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          target: migration-runner
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:${{ github.sha }}-migrator
+
   deploy:
     needs: build
     if: github.event_name == 'push'
@@ -59,21 +67,26 @@ jobs:
             set -e
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
             image="${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:${{ github.sha }}"
+            migration_image="${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:${{ github.sha }}-migrator"
             echo "Removing Docker images not used by any container and stale builder cache"
             docker image prune --all --force
             docker builder prune --all --force
             df -h /var/lib/docker
+            env_file="${{ secrets.DEPLOY_PATH }}/.env"
+            docker_env_file="$(mktemp)"
+            trap 'rm -f "$docker_env_file"' EXIT
+            sed -E 's/^([A-Za-z_][A-Za-z0-9_]*)="(.*)"$/\1=\2/' "$env_file" > "$docker_env_file"
+            chmod 600 "$docker_env_file"
+            echo "Applying pending database migrations before replacing the running services"
+            docker pull "$migration_image"
+            docker run --rm --env-file "$docker_env_file" "$migration_image"
+            docker image rm "$migration_image"
             docker pull "$image"
             image_revision="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$image")"
             if [ "$image_revision" != "${{ github.sha }}" ]; then
               echo "Pulled image revision $image_revision; expected ${{ github.sha }}"
               exit 1
             fi
-            env_file="${{ secrets.DEPLOY_PATH }}/.env"
-            docker_env_file="$(mktemp)"
-            trap 'rm -f "$docker_env_file"' EXIT
-            sed -E 's/^([A-Za-z_][A-Za-z0-9_]*)="(.*)"$/\1=\2/' "$env_file" > "$docker_env_file"
-            chmod 600 "$docker_env_file"
             docker stop kyb-onboard-backend || true
             docker stop kyb-onboard-worker || true
             docker rm kyb-onboard-backend || true

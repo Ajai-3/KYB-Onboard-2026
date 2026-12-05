@@ -27,6 +27,7 @@ import { ListOwnedBusinessApplicationsUseCase } from "../../applications/usercas
 import { GetOwnedBusinessApplicationUseCase } from "../../applications/usercase/kyb/GetOwnedBusinessApplicationUseCase.js";
 import { ListAdminBusinessApplicationsUseCase } from "../../applications/usercase/kyb/ListAdminBusinessApplicationsUseCase.js";
 import { GetAdminBusinessApplicationUseCase } from "../../applications/usercase/kyb/GetAdminBusinessApplicationUseCase.js";
+import { GetAdminAiReviewAuditUseCase } from "../../applications/usercase/kyb/GetAdminAiReviewAuditUseCase.js";
 import { DecideAdminBusinessApplicationUseCase } from "../../applications/usercase/kyb/DecideAdminBusinessApplicationUseCase.js";
 import { RetryAdminBusinessApplicationVerificationUseCase } from "../../applications/usercase/kyb/RetryAdminBusinessApplicationVerificationUseCase.js";
 import type { IObjectStorageService } from "../../applications/interface/services/IObjectStorageService.js";
@@ -47,6 +48,7 @@ import type { IListOwnedBusinessApplicationsUseCase } from "../../applications/i
 import type { IGetOwnedBusinessApplicationUseCase } from "../../applications/interface/usecase/kyb/IGetOwnedBusinessApplicationUseCase.js";
 import type { IListAdminBusinessApplicationsUseCase } from "../../applications/interface/usecase/kyb/IListAdminBusinessApplicationsUseCase.js";
 import type { IGetAdminBusinessApplicationUseCase } from "../../applications/interface/usecase/kyb/IGetAdminBusinessApplicationUseCase.js";
+import type { IGetAdminAiReviewAuditUseCase } from "../../applications/interface/usecase/kyb/IGetAdminAiReviewAuditUseCase.js";
 import type { IDecideAdminBusinessApplicationUseCase } from "../../applications/interface/usecase/kyb/IDecideAdminBusinessApplicationUseCase.js";
 import type { IRetryAdminBusinessApplicationVerificationUseCase } from "../../applications/interface/usecase/kyb/IRetryAdminBusinessApplicationVerificationUseCase.js";
 import type { IIssueApplicationUploadUseCase } from "../../applications/interface/usecase/kyb/IIssueApplicationUploadUseCase.js";
@@ -136,6 +138,10 @@ container
 container
   .bind<IGetAdminBusinessApplicationUseCase>(TYPES.IGetAdminBusinessApplicationUseCase)
   .to(GetAdminBusinessApplicationUseCase)
+  .inSingletonScope();
+container
+  .bind<IGetAdminAiReviewAuditUseCase>(TYPES.IGetAdminAiReviewAuditUseCase)
+  .to(GetAdminAiReviewAuditUseCase)
   .inSingletonScope();
 container
   .bind<IDecideAdminBusinessApplicationUseCase>(TYPES.IDecideAdminBusinessApplicationUseCase)

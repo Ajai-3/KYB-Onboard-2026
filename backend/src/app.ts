@@ -11,12 +11,18 @@ import { errorHandler } from "./presentation/middleware/errorHandler.js";
 import { corsMiddleware } from "./presentation/middleware/corsMiddleware.js";
 import businessApplicationRouter from "./presentation/router/businessApplication.routes.js";
 import adminBusinessReviewRouter from "./presentation/router/adminBusinessReview.routes.js";
+import { apiRateLimit } from "./presentation/middleware/rateLimitMiddleware.js";
+import { env } from "./infrastructure/config/env.js";
 
 const app = express();
+
+
+app.set("trust proxy", env.nodeEnv === "production" ? 1 : false);
 
 app.use(httpRequestLogger);
 
 app.use(corsMiddleware);
+app.use(API_ROUTES.API_V1_BASE, apiRateLimit);
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));

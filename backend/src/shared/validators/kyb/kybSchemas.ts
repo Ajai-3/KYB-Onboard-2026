@@ -72,6 +72,10 @@ export const reviewQueueQuerySchema = z.object({
   search: z.string().trim().max(200).optional(),
 });
 
+export const aiReviewAuditQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+});
+
 export const ownedApplicationsQuerySchema = z.object({
   filter: z.enum(["ALL", "UNDER_REVIEW", "VERIFIED", "REJECTED", "DRAFT"]).default("ALL"),
   page: z.coerce.number().int().min(1).default(1),
