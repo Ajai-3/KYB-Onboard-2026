@@ -28,5 +28,10 @@ export interface BusinessApplication extends BusinessDetails {
   processing: { status: "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED"; attempts: number; message: string | null } | null;
 }
 export interface ApiEnvelope<T> { message: string; data: T }
+export interface OwnedApplicationsPage {
+  applications: BusinessApplication[];
+  statusCounts: { all: number; review: number; verified: number; rejected: number };
+  pageInfo: { page: number; pageSize: number; total: number; totalPages: number };
+}
 export const EMPTY_DETAILS: BusinessDetails = { businessName: "", registrationNumber: "", registrationExpiry: "", ownerName: "", contactEmail: "" };
 export const STATUS_LABEL: Record<ApplicationStatus, string> = { DRAFT: "Draft", SUBMITTED: "Under review", PROCESSING: "Under review", AI_REVIEWED: "Under review", APPROVED: "Verified", REJECTED: "Rejected", PROCESSING_FAILED: "Under review" };

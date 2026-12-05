@@ -128,7 +128,11 @@ Body: business details above. Success: `201 Created`; `data` contains `{ "applic
 
 #### List and get applications
 
-`GET /api/v1/business/applications` returns `200 OK` with `data.applications`, an array of application responses.
+`GET /api/v1/business/applications` returns `200 OK` with `data.applications`, `data.statusCounts`, and `data.pageInfo`. Pagination is applied by the backend with four applications per page.
+
+Query parameters: `page` (positive integer, defaults to `1`), `filter` (`ALL`, `UNDER_REVIEW`, `VERIFIED`, `REJECTED`, or `DRAFT`; defaults to `ALL`), and optional `search` (business name, registration number, owner, or contact email). The response `pageInfo` contains `page`, `pageSize`, `total`, and `totalPages`. `statusCounts` contains account-wide counts for `all`, `review`, `verified`, and `rejected` applications.
+
+Example: `GET /api/v1/business/applications?page=2&filter=UNDER_REVIEW&search=Lakeview`.
 
 `GET /api/v1/business/applications/:applicationId` returns `200 OK` with `data.application`. A record not owned by the signed-in user is not available through this endpoint.
 
@@ -218,7 +222,7 @@ Success: `200 OK`; `data` contains:
     "PROCESSING_FAILED": 0,
     "ALL": 0
   },
-  "pageInfo": { "page": 1, "pageSize": 5, "total": 0, "totalPages": 1 }
+  "pageInfo": { "page": 1, "pageSize": 4, "total": 0, "totalPages": 1 }
 }
 ```
 

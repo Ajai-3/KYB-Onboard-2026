@@ -49,6 +49,16 @@ export interface ReviewQueuePage {
   pageSize: number;
 }
 
+export type OwnedApplicationFilter = "ALL" | "UNDER_REVIEW" | "VERIFIED" | "REJECTED" | "DRAFT";
+
+export interface OwnedApplicationPage {
+  applications: BusinessApplicationRecord[];
+  total: number;
+  statusCounts: { all: number; review: number; verified: number; rejected: number };
+  page: number;
+  pageSize: number;
+}
+
 export interface CreateDraftInput extends BusinessDetails {
   ownerId: number;
 }
@@ -79,7 +89,13 @@ export interface IBusinessApplicationRepository {
     applicationId: string,
     ownerId: number,
   ): Promise<BusinessApplicationRecord | null>;
-  listOwned(ownerId: number): Promise<BusinessApplicationRecord[]>;
+  listOwned(input: {
+    ownerId: number;
+    page: number;
+    pageSize: number;
+    filter: OwnedApplicationFilter;
+    search?: string;
+  }): Promise<OwnedApplicationPage>;
   listForReview(input: {
     status?: ApplicationStatus;
     page: number;

@@ -19,7 +19,8 @@ import { validateRegistrationDocument } from "../schemas/businessApplicationSche
 const BUSINESS_DETAIL_FIELDS = ["businessName", "registrationNumber", "registrationExpiry", "ownerName", "contactEmail"] as const;
 
 export default function BusinessKybPage() {
-  const { data: applications = [], isError: draftsCouldNotLoad } = useBusinessApplications();
+  const { data, isError: draftsCouldNotLoad } = useBusinessApplications(1, "DRAFT", "");
+  const applications = data?.applications ?? [];
   const draft = applications.find((application) => application.status === "DRAFT");
   const workspace = useBusinessApplicationForm();
   const { form, step, setStep, documentFile, documentPreviewUrl, setDocumentFile, savedApplicationId, setSavedApplicationId } = workspace;

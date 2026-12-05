@@ -19,6 +19,7 @@ import {
   applicationIdSchema,
   businessDetailsSchema,
   uploadRequestSchema,
+  ownedApplicationsQuerySchema,
 } from "../../../shared/validators/kyb/kybSchemas.js";
 import { sendResponse } from "../../../shared/utils/apiResponse.js";
 import type { IBusinessApplicationController } from "../../interface/kyb/IBusinessApplicationController.js";
@@ -89,9 +90,13 @@ export class BusinessApplicationController implements IBusinessApplicationContro
   //# ================================================================================================================
   listOwned = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const applications = await this.listOwnedUseCase.execute(this.requireUserId(req));
+      const query = validateWithZod(ownedApplicationsQuerySchema, req.query);
+      const result = await this.listOwnedUseCase.execute({
+        ownerId: this.requireUserId(req),
+        ...query,
+      });
       logger.info("Business applications retrieved");
-      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.APPLICATIONS_RETRIEVED, { applications });
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.APPLICATIONS_RETRIEVED, { ...result });
     } catch (error) {
       next(error);
     }

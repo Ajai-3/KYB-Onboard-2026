@@ -11,8 +11,17 @@ export class ListOwnedBusinessApplicationsUseCase implements IListOwnedBusinessA
     private readonly repository: IBusinessApplicationRepository,
   ) {}
 
-  async execute(ownerId: number) {
-    const records = await this.repository.listOwned(ownerId);
-    return records.map((record) => toApplicationResponse(record, null));
+  async execute(input: { ownerId: number; page: number; filter: "ALL" | "UNDER_REVIEW" | "VERIFIED" | "REJECTED"; search?: string }) {
+    const result = await this.repository.listOwned({ ...input, pageSize: 4 });
+    return {
+      applications: result.applications.map((record) => toApplicationResponse(record, null)),
+      statusCounts: result.statusCounts,
+      pageInfo: {
+        page: result.page,
+        pageSize: result.pageSize,
+        total: result.total,
+        totalPages: Math.max(1, Math.ceil(result.total / result.pageSize)),
+      },
+    };
   }
 }

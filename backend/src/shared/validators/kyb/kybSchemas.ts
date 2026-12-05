@@ -72,6 +72,12 @@ export const reviewQueueQuerySchema = z.object({
   search: z.string().trim().max(200).optional(),
 });
 
+export const ownedApplicationsQuerySchema = z.object({
+  filter: z.enum(["ALL", "UNDER_REVIEW", "VERIFIED", "REJECTED", "DRAFT"]).default("ALL"),
+  page: z.coerce.number().int().min(1).default(1),
+  search: z.string().trim().max(200).optional(),
+});
+
 export const extractedFieldsSchema = z.object({
   businessName: z.string().nullable(),
   registrationNumber: z.string().nullable(),

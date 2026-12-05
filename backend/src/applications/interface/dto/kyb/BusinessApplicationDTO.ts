@@ -73,3 +73,9 @@ export interface ReviewQueueResponseDTO {
     totalPages: number;
   };
 }
+
+export interface OwnedApplicationPageDTO {
+  applications: ApplicationResponseDTO[];
+  statusCounts: { all: number; review: number; verified: number; rejected: number };
+  pageInfo: { page: number; pageSize: number; total: number; totalPages: number };
+}

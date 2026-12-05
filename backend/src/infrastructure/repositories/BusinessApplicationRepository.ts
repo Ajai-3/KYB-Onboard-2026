@@ -23,6 +23,8 @@ import type {
   CreateDraftInput,
   CreateUploadInput,
   IBusinessApplicationRepository,
+  OwnedApplicationFilter,
+  OwnedApplicationPage,
   ReviewQueuePage,
   VerificationJobPayload,
 } from "../../domain/repositories/IBusinessApplicationRepository.js";
@@ -107,15 +109,79 @@ export class BusinessApplicationRepository
     return application ? this.toRecord(application as Models.public_BusinessApplication) : null;
   }
 
-  async listOwned(ownerId: number): Promise<BusinessApplicationRecord[]> {
-    const rows = await db.orm.public.BusinessApplication
-      .where({ ownerId })
-      .orderBy((application) => application.createdAt.desc())
-      .limit(100)
-      .all();
-    return Promise.all(
+  async listOwned(input: {
+    ownerId: number;
+    page: number;
+    pageSize: number;
+    filter: OwnedApplicationFilter;
+    search?: string;
+  }): Promise<OwnedApplicationPage> {
+    const reviewStatuses = [
+      APPLICATION_STATUS.SUBMITTED,
+      APPLICATION_STATUS.PROCESSING,
+      APPLICATION_STATUS.AI_REVIEWED,
+      APPLICATION_STATUS.PROCESSING_FAILED,
+    ];
+    const statuses = input.filter === "VERIFIED"
+      ? [APPLICATION_STATUS.APPROVED]
+      : input.filter === "REJECTED"
+        ? [APPLICATION_STATUS.REJECTED]
+        : input.filter === "DRAFT"
+          ? [APPLICATION_STATUS.DRAFT]
+          : input.filter === "UNDER_REVIEW"
+          ? reviewStatuses
+          : [
+            ...reviewStatuses,
+            APPLICATION_STATUS.APPROVED,
+            APPLICATION_STATUS.REJECTED,
+          ];
+    const searchPattern = input.search?.trim() ? `%${input.search.trim()}%` : null;
+    const applyFilters = (filterStatuses: readonly ApplicationStatus[]) => {
+      let query = db.orm.public.BusinessApplication
+        .where({ ownerId: input.ownerId })
+        .where((application) => application.status.in(filterStatuses));
+      if (searchPattern) {
+        query = query.where((application) => or(
+          application.businessName.ilike(searchPattern),
+          application.registrationNumber.ilike(searchPattern),
+          application.ownerName.ilike(searchPattern),
+          application.contactEmail.ilike(searchPattern),
+        ));
+      }
+      return query;
+    };
+    const allStatuses = [...reviewStatuses, APPLICATION_STATUS.APPROVED, APPLICATION_STATUS.REJECTED];
+    const [rows, totalResult, grouped] = await Promise.all([
+      applyFilters(statuses)
+        .orderBy([(application) => application.createdAt.desc(), (application) => application.id.desc()])
+        .limit(input.pageSize)
+        .offset((input.page - 1) * input.pageSize)
+        .all(),
+      applyFilters(statuses).aggregate((aggregate) => ({ total: aggregate.count() })),
+      db.orm.public.BusinessApplication
+        .where({ ownerId: input.ownerId })
+        .where((application) => application.status.in(allStatuses))
+        .groupBy("status")
+        .aggregate((aggregate) => ({ total: aggregate.count() })),
+    ]);
+    const applications = await Promise.all(
       rows.map((row) => this.toRecord(row as Models.public_BusinessApplication)),
     );
+    const statusCounts = { all: 0, review: 0, verified: 0, rejected: 0 };
+    for (const row of grouped) {
+      const count = Number(row.total);
+      statusCounts.all += count;
+      if (row.status === APPLICATION_STATUS.APPROVED) statusCounts.verified = count;
+      else if (row.status === APPLICATION_STATUS.REJECTED) statusCounts.rejected = count;
+      else statusCounts.review += count;
+    }
+    return {
+      applications,
+      total: Number(totalResult.total),
+      statusCounts,
+      page: input.page,
+      pageSize: input.pageSize,
+    };
   }
 
   async listForReview(input: {
