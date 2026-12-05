@@ -1,5 +1,4 @@
 // use prisma-8
-
 enum UserStatus {
   PENDING
   ACTIVE
@@ -7,18 +6,156 @@ enum UserStatus {
 }
 
 enum Role {
-  USER 
+  USER
   ADMIN
 }
 
-model User {
-  id        Int                @id @default(autoincrement())
-  name      String
-  email     String             @unique
-  password  String
-  role      Role               @default(USER)
-  status    UserStatus         @default(PENDING)
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  PROCESSING
+  AI_REVIEWED
+  APPROVED
+  REJECTED
+  PROCESSING_FAILED
 }
 
+enum ApplicationDocumentStatus {
+  PENDING_UPLOAD
+  READY
+  REJECTED
+}
+
+enum VerificationJobStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum ApplicationDecisionOutcome {
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id                   Int                      @id @default(autoincrement())
+  name                 String
+  email                String                   @unique
+  password             String
+  role                 Role                     @default(USER)
+  status               UserStatus               @default(PENDING)
+  createdAt            DateTime                 @default(now()) @onCreate(now())
+  updatedAt            temporal.UpdatedAt
+
+  businessApplications BusinessApplication[]
+  reviewDecisions      ApplicationDecision[]    @relation("reviewer")
+  statusEvents         ApplicationStatusEvent[]
+}
+
+model BusinessApplication {
+  id                 String                   @id
+  ownerId            Int
+  status             ApplicationStatus        @default(DRAFT)
+  businessName       String
+  registrationNumber String
+  registrationExpiry String
+  ownerName          String
+  contactEmail       String
+  revision           Int                      @default(1)
+  submittedAt        DateTime?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @default(now())
+
+  owner              User                     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  documents          ApplicationDocument[]
+  review             ApplicationReview?
+  decision           ApplicationDecision?
+  statusEvents       ApplicationStatusEvent[]
+  verificationJob    VerificationJob?
+
+  @@index([ownerId, createdAt])
+  @@index([status, createdAt])
+}
+
+model ApplicationDocument {
+  id               String                    @id
+  applicationId    String
+  objectKey        String                    @unique
+  originalFileName String
+  contentType      String
+  sizeBytes        Int
+  checksum         String?
+  status           ApplicationDocumentStatus @default(PENDING_UPLOAD)
+  isCurrent        Boolean                   @default(false)
+  createdAt        DateTime                  @default(now())
+  verifiedAt       DateTime?
+
+  application      BusinessApplication       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, isCurrent])
+}
+
+model ApplicationReview {
+  id              String               @id
+  applicationId   String               @unique
+  extractedFields Json(storage: jsonb)
+  comparisons     Json(storage: jsonb)
+  aiFindings      Json(storage: jsonb)
+  extractedText   String
+  ocrEngine       String
+  geminiModel     String
+  createdAt       DateTime             @default(now())
+
+  application     BusinessApplication  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model ApplicationDecision {
+  id            String                     @id
+  applicationId String                     @unique
+  reviewerId    Int
+  outcome       ApplicationDecisionOutcome
+  reason        String?
+  createdAt     DateTime                   @default(now())
+
+  application   BusinessApplication        @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  reviewer      User                       @relation("reviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+}
+
+model ApplicationStatusEvent {
+  id            String              @id
+  applicationId String
+  actorUserId   Int?
+  status        ApplicationStatus
+  createdAt     DateTime            @default(now())
+
+  application   BusinessApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  actor         User?               @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
+}
+
+model VerificationJob {
+  id            String                @id
+  applicationId String                @unique
+  status        VerificationJobStatus @default(QUEUED)
+  attempts      Int                   @default(0)
+  lastErrorCode String?
+  updatedAt     DateTime              @default(now())
+
+  application   BusinessApplication   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model OutboxEvent {
+  id          String               @id
+  eventType   String
+  payload     Json(storage: jsonb)
+  availableAt DateTime             @default(now())
+  lockedUntil DateTime?
+  publishedAt DateTime?
+  attempts    Int                  @default(0)
+  lastError   String?
+  createdAt   DateTime             @default(now())
+
+  @@index([publishedAt, availableAt])
+}
