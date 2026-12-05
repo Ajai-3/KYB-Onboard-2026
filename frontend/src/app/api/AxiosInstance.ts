@@ -51,7 +51,6 @@ apiClient.interceptors.request.use(
       config.headers.set("Authorization", `Bearer ${token}`);
     }
 
-    console.log(`➡️ ${config.method?.toUpperCase()} ${config.url}`);
     return config;
   },
   (error: AxiosError) => Promise.reject(error),
@@ -59,7 +58,6 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => {
-    console.log(`✅ ${response.status} ${response.config.url}`);
     return response;
   },
   async (error: AxiosError) => {
@@ -103,16 +101,13 @@ apiClient.interceptors.response.use(
 
         store.dispatch(setAccessToken(newToken));
 
-        console.log("newToken:", newToken);
-
         if (!originalRequest.headers) {
           originalRequest.headers = new AxiosHeaders();
         }
         originalRequest.headers.set("Authorization", `Bearer ${newToken}`);
 
         return apiClient(originalRequest);
-      } catch (refreshError) {
-        console.error("Refresh token failed:", refreshError);
+      } catch {
         store.dispatch(logout());
         // if (window.location.pathname !== '/auth/sign-in') {
         //   window.location.href = '/auth/sign-in';
@@ -123,8 +118,6 @@ apiClient.interceptors.response.use(
         });
       }
     }
-
-    console.error(`❌`, error.response?.data || error.message);
 
     return Promise.reject({
       status,

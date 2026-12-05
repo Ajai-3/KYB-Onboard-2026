@@ -1,8 +1,8 @@
 import type { ConsumeMessage } from "amqplib";
-import type { VerificationJobPayload } from "../../../domain/repositories/IBusinessApplicationRepository.js";
-import { outboxPayloadSchema } from "../../../shared/validators/kyb/kybSchemas.js";
-import { CloudAmqpMessageBroker } from "../CloudAmqpMessageBroker.js";
 import { RABBITMQ_QUEUES } from "../rabbitMqConstants.js";
+import { CloudAmqpMessageBroker } from "../CloudAmqpMessageBroker.js";
+import { outboxPayloadSchema } from "../../../shared/validators/kyb/kybSchemas.js";
+import type { VerificationJobPayload } from "../../../domain/repositories/IBusinessApplicationRepository.js";
 
 export type DeadLetterHandler = (
   payload: VerificationJobPayload,
