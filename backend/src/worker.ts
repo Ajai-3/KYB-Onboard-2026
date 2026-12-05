@@ -26,7 +26,7 @@ async function dispatchOutbox(): Promise<void> {
         await delay(env.kyb.outboxPollIntervalMs);
         continue;
       }
-      console.log("[KYB FLOW] Outbox event claimed", {
+      logger.info("Outbox event claimed", {
         eventId: event.id,
         eventType: event.eventType,
         attempts: event.attempts,
@@ -34,12 +34,12 @@ async function dispatchOutbox(): Promise<void> {
       try {
         await broker.publish(event.eventType, event.payload);
         await repository.markOutboxPublished(event.id);
-        console.log("[KYB FLOW] Outbox event published", {
+        logger.info("Outbox event published", {
           eventId: event.id,
           eventType: event.eventType,
         });
       } catch (error) {
-        console.log("[KYB FLOW] Outbox publish failed", {
+        logger.error("Outbox publish failed", {
           eventId: event.id,
           error: error instanceof Error ? error.message : String(error),
         });
@@ -58,14 +58,13 @@ async function dispatchOutbox(): Promise<void> {
 }
 
 async function startWorker(): Promise<void> {
-  console.log("[KYB FLOW] Connecting worker to database");
+  logger.info("Connecting verification worker to database");
   await connectDatabase();
-  console.log("[KYB FLOW] Connecting worker to RabbitMQ");
+  logger.info("Connecting verification worker to RabbitMQ");
   await broker.connect();
   await verificationConsumer.start();
   void dispatchOutbox();
-  console.log("[KYB FLOW] Verification worker started");
-  logger.info("KYB verification worker started");
+  logger.info("KYB verification worker started", { queue: "kyb.verification.jobs" });
 }
 
 async function stopWorker(): Promise<void> {

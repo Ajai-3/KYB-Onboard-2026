@@ -1,14 +1,19 @@
 import ERROR_MESSAGES from "../../shared/constants/errorMessages.js";
 import { inject, injectable } from "inversify";
 import type { IBusinessApplicationRepository, VerificationJobPayload } from "../../domain/repositories/IBusinessApplicationRepository.js";
-import { APPLICATION_STATUS } from "../../domain/types/application.types.js";
+import {
+  APPLICATION_STATUS,
+  COMPARISON_RESULT,
+  type AiReviewFindings,
+  type ExtractedBusinessFields,
+  type FieldComparison,
+} from "../../domain/types/application.types.js";
 import { compareBusinessFields } from "../../domain/services/compareBusinessFields.js";
 import { ConflictError } from "../../domain/error/ConflictError.js";
 import { TYPES } from "../../infrastructure/invercify/types.js";
 import type { IObjectStorageService } from "../interface/services/IObjectStorageService.js";
 import type { IDocumentTextExtractor } from "../interface/services/IDocumentTextExtractor.js";
 import type { IAiBusinessReviewService } from "../interface/services/IAiBusinessReviewService.js";
-import { extractBusinessFields } from "./extractBusinessFields.js";
 import { env } from "../../infrastructure/config/env.js";
 import type { IBusinessVerificationWorker } from "../interface/services/IBusinessVerificationWorker.js";
 import { logger } from "../../shared/utils/logger.js";
@@ -27,43 +32,43 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
   ) {}
 
   async process(job: VerificationJobPayload): Promise<void> {
-    console.log("[KYB FLOW] Worker received verification job", {
+    logger.info("Worker received verification job", {
       applicationId: job.applicationId,
       jobId: job.jobId,
     });
     const attempt = await this.repository.claimVerification(job.jobId, job.applicationId);
     if (attempt === null) {
-      console.log("[KYB FLOW] Job was not claimable; skipping", { jobId: job.jobId });
+      logger.info("Verification job was not claimable; skipping", { jobId: job.jobId });
       return;
     }
 
     try {
-      console.log("[KYB FLOW] Loading submitted application", {
+      logger.info("Loading submitted application", {
         applicationId: job.applicationId,
         attempt,
       });
       const record = await this.repository.findForReview(job.applicationId);
       if (!record || !record.document) throw new ConflictError(ERROR_MESSAGES.SUBMITTED_DOCUMENT_UNAVAILABLE);
       if (record.application.status !== APPLICATION_STATUS.PROCESSING) {
-        console.log("[KYB FLOW] Application is not in PROCESSING status; skipping", {
+        logger.info("Application is not in PROCESSING status; skipping verification", {
           applicationId: job.applicationId,
           status: record.application.status,
         });
         return;
       }
 
-      console.log("[KYB FLOW] Downloading document from object storage", {
+      logger.info("Downloading document from object storage", {
         applicationId: job.applicationId,
         contentType: record.document.contentType,
       });
       const document = await this.objectStorage.getObject(record.document.objectKey);
-      console.log("[KYB FLOW] Document downloaded", {
+      logger.info("Document downloaded", {
         applicationId: job.applicationId,
         bytes: document.length,
         pdfSignature: document.subarray(0, 5).toString("ascii"),
       });
       const extractedText = await this.textExtractor.extractText(document, record.document.contentType);
-      console.log("[KYB FLOW] Document extraction finished", {
+      logger.info("Document extraction finished", {
         applicationId: job.applicationId,
         engine: this.textExtractor.engineName,
         extractedCharacters: extractedText.length,
@@ -77,13 +82,12 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         extractedCharacterCount: extractedText.length,
       });
       if (extractedText.trim() === "B=") {
-        console.log("[KYB FLOW] OCR returned only B=; stopping before AI review", {
+        logger.warn("OCR returned only B=; stopping before AI review", {
           applicationId: job.applicationId,
         });
         throw new ConflictError(ERROR_MESSAGES.OCR_OUTPUT_UNUSABLE);
       }
 
-      const extractedFields = extractBusinessFields(extractedText);
       const submitted = {
         businessName: record.application.businessName,
         registrationNumber: record.application.registrationNumber,
@@ -91,25 +95,25 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         ownerName: record.application.ownerName,
         contactEmail: record.application.contactEmail,
       };
-      const comparisons = compareBusinessFields(submitted, extractedFields);
-      console.log("[KYB FLOW] Field comparison finished", {
-        applicationId: job.applicationId,
-        total: comparisons.length,
-        matches: comparisons.filter((item) => item.result === "MATCH").length,
-        mismatches: comparisons.filter((item) => item.result === "MISMATCH").length,
-        missing: comparisons.filter((item) => item.result === "MISSING").length,
-      });
-      console.log("[KYB FLOW] Starting AI advisory review", { applicationId: job.applicationId });
-      const aiFindings = await this.aiReview.review({
+      logger.info("Starting AI advisory review", { applicationId: job.applicationId });
+      const aiResponse = await this.aiReview.review({
         submitted,
-        extracted: extractedFields,
-        comparisons,
         extractedText,
       });
-      console.log("[KYB FLOW] AI advisory review finished", {
+      if (aiResponse.mode === "UNAVAILABLE" || !aiResponse.extractedFields) {
+        throw new ConflictError(ERROR_MESSAGES.AI_REVIEW_RESULT_INCOMPLETE);
+      }
+      const extractedFields = aiResponse.extractedFields;
+      // Gemini provides the extracted values. Compare those values with the
+      // submitted form data so the review and table cannot disagree because
+      // Gemini returned two different copies of the same extracted value.
+      const comparisons = compareBusinessFields(submitted, extractedFields);
+      const aiFindings = alignFindings(aiResponse, extractedFields, comparisons);
+      logger.info("AI advisory review finished", {
         applicationId: job.applicationId,
         mode: aiFindings.mode,
         recommendation: aiFindings.recommendation,
+        comparisonRows: comparisons.length,
       });
 
       await this.repository.saveVerificationResult({
@@ -122,9 +126,9 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         ocrEngine: this.textExtractor.engineName,
         geminiModel: this.aiReview.modelName,
       });
-      console.log("[KYB FLOW] Verification result saved", { applicationId: job.applicationId });
+      logger.info("Verification result saved", { applicationId: job.applicationId });
     } catch (error) {
-      console.log("[KYB FLOW] Verification processing failed", {
+      logger.error("Verification processing failed", {
         applicationId: job.applicationId,
         jobId: job.jobId,
         attempt,
@@ -145,7 +149,11 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
       await this.repository.failVerification(
         job.jobId,
         job.applicationId,
-        isUnusableOcrOutput ? "OCR_OUTPUT_UNUSABLE" : "VERIFICATION_PROCESSING_FAILED",
+        isUnusableOcrOutput
+          ? "OCR_OUTPUT_UNUSABLE"
+          : error instanceof ConflictError && error.message === ERROR_MESSAGES.AI_REVIEW_RESULT_INCOMPLETE
+            ? "AI_REVIEW_RESULT_INCOMPLETE"
+            : "VERIFICATION_PROCESSING_FAILED",
         env.kyb.maxAttempts,
         retryAt,
       );
@@ -157,4 +165,52 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
     const jitterMs = Math.floor(Math.random() * Math.min(backoffMs / 2, 30_000));
     return new Date(Date.now() + backoffMs + jitterMs);
   }
+}
+
+function alignFindings(
+  response: AiReviewFindings,
+  extractedFields: ExtractedBusinessFields,
+  comparisons: FieldComparison[],
+): AiReviewFindings {
+  const fieldNames = Object.keys(extractedFields) as Array<keyof ExtractedBusinessFields>;
+  const missingFields = fieldNames.filter((field) => {
+    const value = extractedFields[field];
+    return value === null || value.trim() === "";
+  });
+  for (const comparison of comparisons) {
+    if (comparison.result === COMPARISON_RESULT.MISSING && !missingFields.includes(comparison.field)) {
+      missingFields.push(comparison.field);
+    }
+  }
+  const aiInconsistencies = new Map(
+    response.inconsistencies.map((item) => [item.field, item.explanation]),
+  );
+  const inconsistencies = comparisons
+    .filter((comparison) => comparison.result === COMPARISON_RESULT.MISMATCH)
+    .map((comparison) => ({
+      field: comparison.field,
+      explanation: aiInconsistencies.get(comparison.field)
+        ?? "The submitted value differs from the value extracted from the document.",
+    }));
+  const comparisonNeedsAttention = comparisons.some(
+    (comparison) => comparison.result !== COMPARISON_RESULT.MATCH,
+  );
+  const findings: AiReviewFindings = {
+    documentType: response.documentType,
+    expectedDocument: response.expectedDocument,
+    missingFields,
+    inconsistencies,
+    suspiciousSignals: response.suspiciousSignals,
+    summary: comparisonNeedsAttention && response.recommendation === "CLEAR"
+      ? `${response.summary} The AI comparison found missing or different submitted values.`
+      : response.summary,
+    recommendation: comparisonNeedsAttention
+      || response.suspiciousSignals.length > 0
+      || response.recommendation === "NEEDS_ATTENTION"
+      ? "NEEDS_ATTENTION"
+      : "CLEAR",
+    authenticityDisclaimer: response.authenticityDisclaimer,
+    mode: response.mode,
+  };
+  return findings;
 }

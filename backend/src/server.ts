@@ -13,7 +13,7 @@ async function startServer() {
 
     const server = http.createServer(app);
     server.listen(port, () => {
-      logger.info("Server listening", { port });
+      logger.info("Server listening v1", { port });
     });
   } catch (error) {
     logger.error("Failed to start server", {

@@ -116,7 +116,7 @@ async function seedDemoApplications(): Promise<void> {
         await tx.orm.public.ApplicationReview.create({
           id: `7b8a3000-0000-4000-8000-${suffix}`,
           applicationId,
-          extractedFields: { ...values, registeredAddress: null, incorporationDate: null },
+          extractedFields: { ...values },
           comparisons: comparisonFields.map((field) => ({ field, result: "MATCH", submittedValue: values[field], extractedValue: values[field] })),
           aiFindings: row.status === "REJECTED"
             ? { ...mockFindings, recommendation: "NEEDS_ATTENTION", inconsistencies: [{ field: "Registration status", explanation: "Demo-only example: the record needs additional evidence." }], summary: "Demo review: additional evidence is needed before approval." }

@@ -78,8 +78,6 @@ export const extractedFieldsSchema = z.object({
   registrationExpiry: z.string().nullable(),
   ownerName: z.string().nullable(),
   contactEmail: z.string().nullable(),
-  registeredAddress: z.string().nullable(),
-  incorporationDate: z.string().nullable(),
 });
 
 export const fieldComparisonSchema = z.object({

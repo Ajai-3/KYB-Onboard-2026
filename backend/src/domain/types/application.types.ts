@@ -69,8 +69,6 @@ export interface ExtractedBusinessFields {
   registrationExpiry: string | null;
   ownerName: string | null;
   contactEmail: string | null;
-  registeredAddress: string | null;
-  incorporationDate: string | null;
 }
 
 export interface FieldComparison {
@@ -90,6 +88,10 @@ export interface AiReviewFindings {
   recommendation: "CLEAR" | "NEEDS_ATTENTION";
   authenticityDisclaimer: string;
   mode: "LIVE" | "MOCK" | "UNAVAILABLE";
+}
+
+export interface AiBusinessReviewResponse extends AiReviewFindings {
+  extractedFields?: ExtractedBusinessFields;
 }
 
 export function canTransitionApplication(

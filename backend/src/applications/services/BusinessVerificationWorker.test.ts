@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BusinessVerificationWorker } from "./BusinessVerificationWorker.js";
 import { APPLICATION_STATUS } from "../../domain/types/application.types.js";
-import type { AiReviewFindings } from "../../domain/types/application.types.js";
+import type { AiBusinessReviewResponse } from "../../domain/types/application.types.js";
 import type { BusinessApplicationRecord, IBusinessApplicationRepository } from "../../domain/repositories/IBusinessApplicationRepository.js";
 import type { IAiBusinessReviewService } from "../interface/services/IAiBusinessReviewService.js";
 import type { IDocumentTextExtractor } from "../interface/services/IDocumentTextExtractor.js";
 import type { IObjectStorageService } from "../interface/services/IObjectStorageService.js";
 import { env } from "../../infrastructure/config/env.js";
 
-const liveFindings: AiReviewFindings = {
+const liveFindings: AiBusinessReviewResponse = {
   documentType: "Business registration certificate",
   expectedDocument: true,
   missingFields: [],
@@ -19,6 +19,13 @@ const liveFindings: AiReviewFindings = {
   recommendation: "CLEAR",
   authenticityDisclaimer: "AI cannot prove authenticity.",
   mode: "LIVE",
+  extractedFields: {
+    businessName: "Northwind Traders",
+    registrationNumber: "U12345678901234567890",
+    registrationExpiry: "2028-05-31",
+    ownerName: "Avery Stone",
+    contactEmail: "avery@northwind.example",
+  },
 };
 
 function createRecord(): BusinessApplicationRecord {
@@ -99,7 +106,7 @@ function createHarness(options: { documentError?: Error } = {}) {
   return { worker: new BusinessVerificationWorker(repository, objectStorage, textExtractor, aiReview), calls };
 }
 
-test("worker extracts, compares, reviews, and persists the complete successful result", async () => {
+test("worker compares submitted values with the AI-extracted fields", async () => {
   const { worker, calls } = createHarness();
   await worker.process({ applicationId: "app-1", jobId: "job-1" });
 

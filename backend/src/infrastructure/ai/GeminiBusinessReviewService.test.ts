@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { GeminiBusinessReviewService } from "./GeminiBusinessReviewService.js";
 import { env } from "../config/env.js";
-import type { BusinessDetails, ExtractedBusinessFields, FieldComparison } from "../../domain/types/application.types.js";
+import type { BusinessDetails } from "../../domain/types/application.types.js";
 
 const submitted: BusinessDetails = {
   businessName: "Northwind Traders",
@@ -11,19 +11,6 @@ const submitted: BusinessDetails = {
   ownerName: "Avery Stone",
   contactEmail: "avery@northwind.example",
 };
-const extracted: ExtractedBusinessFields = {
-  businessName: "Northwind Traders",
-  registrationNumber: "U12345678901234567890",
-  registrationExpiry: "2028-05-31",
-  ownerName: "Avery Stone",
-  contactEmail: "avery@northwind.example",
-  registeredAddress: null,
-  incorporationDate: null,
-};
-const comparisons: FieldComparison[] = [
-  { field: "businessName", result: "MATCH", submittedValue: submitted.businessName, extractedValue: extracted.businessName },
-];
-
 function withLiveGeminiConfig() {
   const config = env.gemini as unknown as { apiKey: string; model: string; mockMode: boolean };
   const original = { ...config };
@@ -46,6 +33,13 @@ test("Gemini adapter sends review context and parses a valid structured response
     assert.match(String(input), /key=unit-test-api-key/);
     requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
     return geminiResponse({
+      extractedFields: {
+        businessName: "Northwind Traders",
+        registrationNumber: "U12345678901234567890",
+        registrationExpiry: "2028-05-31",
+        ownerName: "Avery Stone",
+        contactEmail: "avery@northwind.example",
+      },
       documentType: "Business registration certificate",
       expectedDocument: true,
       missingFields: [],
@@ -57,7 +51,7 @@ test("Gemini adapter sends review context and parses a valid structured response
   });
 
   const service = new GeminiBusinessReviewService();
-  const findings = await service.review({ submitted, extracted, comparisons, extractedText: "Registration certificate text" });
+  const findings = await service.review({ submitted, extractedText: "Registration certificate text" });
 
   assert.equal(findings.mode, "LIVE");
   assert.equal(findings.documentType, "Business registration certificate");
@@ -74,7 +68,7 @@ test("Gemini adapter returns unavailable when the API responds with an error", a
   t.after(restore);
   mock.method(globalThis, "fetch", async () => new Response("", { status: 503, statusText: "Service Unavailable" }));
 
-  const findings = await new GeminiBusinessReviewService().review({ submitted, extracted, comparisons, extractedText: "private document text" });
+  const findings = await new GeminiBusinessReviewService().review({ submitted, extractedText: "private document text" });
 
   assert.equal(findings.mode, "UNAVAILABLE");
   assert.equal(findings.recommendation, "NEEDS_ATTENTION");
@@ -88,7 +82,7 @@ test("Gemini adapter returns unavailable for malformed structured output", async
     candidates: [{ content: { parts: [{ text: "not-json" }] } }],
   }), { status: 200 }));
 
-  const findings = await new GeminiBusinessReviewService().review({ submitted, extracted, comparisons, extractedText: "document text" });
+  const findings = await new GeminiBusinessReviewService().review({ submitted, extractedText: "document text" });
 
   assert.equal(findings.mode, "UNAVAILABLE");
   assert.equal(findings.expectedDocument, false);
