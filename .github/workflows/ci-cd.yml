@@ -54,6 +54,11 @@ jobs:
           script: |
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
             docker pull "${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:latest"
+            env_file="${{ secrets.DEPLOY_PATH }}/.env"
+            docker_env_file="$(mktemp)"
+            trap 'rm -f "$docker_env_file"' EXIT
+            sed -E 's/^([A-Za-z_][A-Za-z0-9_]*)="(.*)"$/\1=\2/' "$env_file" > "$docker_env_file"
+            chmod 600 "$docker_env_file"
             docker stop kyb-onboard-backend || true
             docker rm kyb-onboard-backend || true
-            docker run -d --name kyb-onboard-backend --restart unless-stopped --env-file "${{ secrets.DEPLOY_PATH }}/.env" -p 5000:5000 "${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:latest"
+            docker run -d --name kyb-onboard-backend --restart unless-stopped --env-file "$docker_env_file" -p 5000:5000 "${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:latest"
