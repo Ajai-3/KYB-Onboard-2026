@@ -31,6 +31,15 @@ Businesses submit entity details and supporting registration documents via direc
 
 ---
 
+## Demo Login Credentials
+
+Use these demo-only accounts to review the live application. They should contain demo data only; do not reuse these passwords for personal or production accounts.
+
+| Account | Email | Password |
+| --- | --- | --- |
+| User | `zmjjkk444@gmail.com` | `1q2w3e4r@A` |
+| Admin | `kybadmin@gmail.com` | `kybadmin@123` |
+
 ## Overview
 
 **KYB Onboard 2026** separates business onboarding, asynchronous document verification, and human compliance review into clear, decoupled layers:
