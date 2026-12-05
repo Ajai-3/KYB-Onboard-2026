@@ -34,16 +34,7 @@ export default function AdminApplicationReviewPage() {
   );
 
   const canDecide = application.status === "AI_REVIEWED";
-  const aiRejectionText = application.review?.aiFindings ? [
-    `AI advisory (${application.review.aiFindings.recommendation}): ${application.review.aiFindings.summary}`,
-    ...application.review.aiFindings.inconsistencies.map((item) => `${item.field}: ${item.explanation}`),
-    application.review.aiFindings.missingFields.length
-      ? `Missing fields: ${application.review.aiFindings.missingFields.join(", ")}`
-      : "",
-    application.review.aiFindings.suspiciousSignals.length
-      ? `Signals to review: ${application.review.aiFindings.suspiciousSignals.join("; ")}`
-      : "",
-  ].filter(Boolean).join("\n") : "";
+  const aiRejectionText = application.review?.aiFindings.summary ?? "";
   const openDecision = (outcome: "APPROVED" | "REJECTED") => {
     setRejectionReason("");
     setDecisionOutcome(outcome);
