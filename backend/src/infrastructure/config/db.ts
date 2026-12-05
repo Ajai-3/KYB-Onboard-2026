@@ -9,6 +9,9 @@ export const contract = contractFromJson<Contract>(contractJson);
 export const db = postgres({
   contract,
   url: env.databaseUrl,
+  poolOptions: {
+    max: env.databasePoolMax,
+  },
 });
 
 export async function connectDatabase(): Promise<void> {
