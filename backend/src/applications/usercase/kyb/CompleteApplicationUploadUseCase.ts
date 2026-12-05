@@ -1,3 +1,4 @@
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { inject, injectable } from "inversify";
 import { ConflictError } from "../../../domain/error/ConflictError.js";
 import { NotFoundError } from "../../../domain/error/NotFoundError.js";
@@ -18,7 +19,7 @@ export class CompleteApplicationUploadUseCase implements ICompleteApplicationUpl
 
   async execute(applicationId: string, ownerId: number, documentId: string): Promise<void> {
     const pending = await this.repository.findPendingUpload(applicationId, ownerId, documentId);
-    if (!pending) throw new NotFoundError("Pending upload not found");
+    if (!pending) throw new NotFoundError(ERROR_MESSAGES.PENDING_UPLOAD_NOT_FOUND);
     const stored = await this.objectStorage.verifyUploadedObject({
       objectKey: pending.objectKey,
       contentType: pending.contentType,
@@ -28,7 +29,7 @@ export class CompleteApplicationUploadUseCase implements ICompleteApplicationUpl
     const validSignature = pending.contentType === "application/pdf"
       ? stored.body.subarray(0, 5).toString("ascii") === "%PDF-"
       : stored.body[0] === 0xff && stored.body[1] === 0xd8 && stored.body[2] === 0xff;
-    if (!validSignature) throw new ConflictError("The uploaded file content does not match its type");
+    if (!validSignature) throw new ConflictError(ERROR_MESSAGES.DOCUMENT_SIGNATURE_MISMATCH);
 
     const result = await this.repository.markUploadReady(
       applicationId,
@@ -37,7 +38,7 @@ export class CompleteApplicationUploadUseCase implements ICompleteApplicationUpl
       stored.sizeBytes,
       stored.checksum,
     );
-    if (!result) throw new ConflictError("The draft changed before the upload completed");
+    if (!result) throw new ConflictError(ERROR_MESSAGES.DRAFT_CHANGED_DURING_UPLOAD);
     if (result.previousObjectKey) {
       try {
         await this.objectStorage.deleteObject(result.previousObjectKey);

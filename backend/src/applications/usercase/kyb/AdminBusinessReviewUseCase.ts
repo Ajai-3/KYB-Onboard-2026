@@ -1,3 +1,4 @@
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { inject, injectable } from "inversify";
 import { ConflictError } from "../../../domain/error/ConflictError.js";
 import { NotFoundError } from "../../../domain/error/NotFoundError.js";
@@ -33,7 +34,7 @@ export class AdminBusinessReviewUseCase implements IAdminBusinessReviewUseCase {
 
   async get(applicationId: string) {
     const record = await this.repository.findForReview(applicationId);
-    if (!record) throw new NotFoundError("Application not found");
+    if (!record) throw new NotFoundError(ERROR_MESSAGES.APPLICATION_NOT_FOUND);
     const downloadUrl = record.document
       ? await this.objectStorage.createDownloadUrl(record.document.objectKey)
       : null;
@@ -42,12 +43,12 @@ export class AdminBusinessReviewUseCase implements IAdminBusinessReviewUseCase {
 
   async decide(applicationId: string, reviewerId: number, outcome: DecisionOutcome, reason: string) {
     const application = await this.repository.decide(applicationId, reviewerId, outcome, reason);
-    if (!application) throw new ConflictError("This application is not ready for a final decision");
+    if (!application) throw new ConflictError(ERROR_MESSAGES.APPLICATION_NOT_READY_FOR_DECISION);
     return this.get(applicationId);
   }
 
   async retry(applicationId: string, reviewerId: number): Promise<void> {
     const queued = await this.repository.retryVerification(applicationId, reviewerId);
-    if (!queued) throw new ConflictError("This application cannot be retried in its current state");
+    if (!queued) throw new ConflictError(ERROR_MESSAGES.APPLICATION_CANNOT_BE_RETRIED);
   }
 }

@@ -1,3 +1,4 @@
+import RESPONSE_MESSAGES from "../../../shared/constants/responseMessages.js";
 import type { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "inversify";
 
@@ -69,7 +70,7 @@ export class AuthController implements IAuthController {
         setCookie(res, refreshToken, "refresh_token");
       }
 
-      sendResponse(res, HttpStatus.OK, "Login Successful", {
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.LOGIN_SUCCESS, {
         user,
         accessToken,
       });
@@ -96,7 +97,7 @@ export class AuthController implements IAuthController {
 
       const result = await this._registerUseCase.execute(dto);
 
-      sendResponse(res, HttpStatus.CREATED, "Registration Successful", {
+      sendResponse(res, HttpStatus.CREATED, RESPONSE_MESSAGES.REGISTRATION_SUCCESS, {
         ...result,
       });
     } catch (error) {
@@ -125,7 +126,7 @@ export class AuthController implements IAuthController {
       const { refreshToken, ...result } = await this._verifyUseCase.execute(dto);
       setCookie(res, refreshToken, "refresh_token");
 
-      sendResponse(res, HttpStatus.OK, "Account Verification Successful", {
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.VERIFICATION_SUCCESS, {
         ...result,
       });
     } catch (error) {
@@ -153,7 +154,7 @@ export class AuthController implements IAuthController {
 
       removeCookie(res, "refresh_token");
 
-      sendResponse(res, HttpStatus.OK, "Logout Successful", {});
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.LOGOUT_SUCCESS, {});
     } catch (error) {
       next(error);
     }
@@ -180,7 +181,7 @@ export class AuthController implements IAuthController {
       const dto: RefreshTokenDTO = { refreshToken };
       const result = await this._refreshTokenUseCase.execute(dto);
 
-      sendResponse(res, HttpStatus.OK, "Access Token Refreshed", {
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.TOKEN_REFRESHED, {
         ...result,
       });
     } catch (error) {

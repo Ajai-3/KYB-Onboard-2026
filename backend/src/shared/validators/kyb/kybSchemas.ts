@@ -1,3 +1,4 @@
+import VALIDATION_MESSAGES from "../../constants/validationMessages.js";
 import { z } from "zod";
 import {
   APPLICATION_STATUS,
@@ -9,15 +10,15 @@ const normalizedText = (max: number) =>
   z.string().trim().min(1).max(max);
 const companyName = normalizedText(200).regex(
   /^[\p{L}\p{M}\s&'().,-]+$/u,
-  "Business names must contain letters and cannot contain numbers.",
+  VALIDATION_MESSAGES.BUSINESS_NAME_INVALID,
 );
 const personName = normalizedText(160).regex(
   /^[\p{L}\p{M}\s'.-]+$/u,
-  "Names must contain letters and cannot contain numbers.",
+  VALIDATION_MESSAGES.PERSON_NAME_INVALID,
 );
 const registrationNumber = z.string().trim().toUpperCase().regex(
   /^[A-Z0-9]{21}$/,
-  "Enter a 21-character registration number using letters and numbers.",
+  VALIDATION_MESSAGES.REGISTRATION_NUMBER_INVALID,
 );
 
 export const businessDetailsSchema = z.object({
@@ -42,7 +43,7 @@ export const decisionSchema = z.object({
   outcome: z.enum([DECISION_OUTCOME.APPROVED, DECISION_OUTCOME.REJECTED]),
   reason: z.string().trim().max(4000).optional().default(""),
 }).refine((decision) => decision.outcome !== DECISION_OUTCOME.REJECTED || decision.reason.length > 0, {
-  message: "A rejection reason is required.",
+  message: VALIDATION_MESSAGES.REJECTION_REASON_REQUIRED,
   path: ["reason"],
 });
 

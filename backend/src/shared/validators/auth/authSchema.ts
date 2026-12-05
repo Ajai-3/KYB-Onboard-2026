@@ -1,34 +1,35 @@
+import VALIDATION_MESSAGES from "../../constants/validationMessages.js";
 import { z } from "zod";
 
 const emailSchema = z
   .string()
   .trim()
-  .min(1, "Email address is required")
-  .email("Enter a valid email address")
+  .min(1, VALIDATION_MESSAGES.EMAIL_REQUIRED)
+  .email(VALIDATION_MESSAGES.EMAIL_INVALID)
   .transform((email) => email.toLowerCase());
 
 export const loginSchema = z.object({
   email: emailSchema,
   password: z
     .string()
-    .min(1, "Password is required")
-    .min(8, "Password must be at least 8 characters"),
+    .min(1, VALIDATION_MESSAGES.PASSWORD_REQUIRED)
+    .min(8, VALIDATION_MESSAGES.PASSWORD_MINIMUM),
 });
 
 export const registerSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Full name is required")
-    .min(2, "Name must be at least 2 characters")
-    .max(80, "Name must be 80 characters or fewer"),
+    .min(1, VALIDATION_MESSAGES.NAME_REQUIRED)
+    .min(2, VALIDATION_MESSAGES.NAME_MINIMUM)
+    .max(80, VALIDATION_MESSAGES.NAME_MAXIMUM),
   email: emailSchema,
   password: z
     .string()
-    .min(1, "Password is required")
-    .min(8, "Password must be at least 8 characters")
-    .regex(/[A-Z]/, "Must include an uppercase letter")
-    .regex(/[a-z]/, "Must include a lowercase letter")
-    .regex(/[0-9]/, "Must include a number")
-    .regex(/[^A-Za-z0-9]/, "Must include a special character"),
+    .min(1, VALIDATION_MESSAGES.PASSWORD_REQUIRED)
+    .min(8, VALIDATION_MESSAGES.PASSWORD_MINIMUM)
+    .regex(/[A-Z]/, VALIDATION_MESSAGES.PASSWORD_UPPERCASE)
+    .regex(/[a-z]/, VALIDATION_MESSAGES.PASSWORD_LOWERCASE)
+    .regex(/[0-9]/, VALIDATION_MESSAGES.PASSWORD_NUMBER)
+    .regex(/[^A-Za-z0-9]/, VALIDATION_MESSAGES.PASSWORD_SPECIAL),
 });

@@ -1,3 +1,4 @@
+import ERROR_MESSAGES from "../../shared/constants/errorMessages.js";
 import { randomUUID } from "node:crypto";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { inject, injectable } from "inversify";
@@ -194,7 +195,7 @@ export class BusinessApplicationRepository
         })
         .forUpdate()
         .first();
-      if (!application) throw new ConflictError("Application draft is unavailable");
+      if (!application) throw new ConflictError(ERROR_MESSAGES.APPLICATION_DRAFT_UNAVAILABLE);
       const document = await tx.orm.public.ApplicationDocument.create({
         id: input.id,
         applicationId: input.applicationId,

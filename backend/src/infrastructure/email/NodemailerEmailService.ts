@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import type { IEmailService, VerificationEmailInput } from "../../applications/interface/services/IEmailService.js";
 import { env } from "../config/env.js";
+import { API_ROUTES } from "../../shared/constants/apiRoutes.js";
 import { verificationEmailTemplate } from "./templates/verificationEmailTemplate.js";
 
 export class NodemailerEmailService implements IEmailService {
@@ -19,7 +20,7 @@ export class NodemailerEmailService implements IEmailService {
       throw new Error("SMTP credentials are not configured.");
     }
 
-    const verificationUrl = new URL("/auth", env.frontendUrl);
+    const verificationUrl = new URL(API_ROUTES.AUTH_PAGE, env.frontendUrl);
     verificationUrl.searchParams.set("token", token);
 
     const template = verificationEmailTemplate(name, verificationUrl.toString());

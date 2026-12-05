@@ -1,3 +1,5 @@
+import RESPONSE_MESSAGES from "../../../shared/constants/responseMessages.js";
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import type { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "inversify";
 import { UnauthorizedError } from "../../../domain/error/UnauthorizedError.js";
@@ -24,7 +26,7 @@ export class AdminBusinessReviewController implements IAdminBusinessReviewContro
     try {
       const query = validateWithZod(reviewQueueQuerySchema, req.query);
       const result = await this.review.list(query);
-      sendResponse(res, HttpStatus.OK, "Review applications retrieved", { ...result });
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.REVIEW_APPLICATIONS_RETRIEVED, { ...result });
     } catch (error) {
       next(error);
     }
@@ -36,7 +38,7 @@ export class AdminBusinessReviewController implements IAdminBusinessReviewContro
         applicationId: req.params.applicationId,
       });
       const application = await this.review.get(applicationId);
-      sendResponse(res, HttpStatus.OK, "Application retrieved", { application });
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.APPLICATION_RETRIEVED, { application });
     } catch (error) {
       next(error);
     }
@@ -49,7 +51,7 @@ export class AdminBusinessReviewController implements IAdminBusinessReviewContro
       });
       const { outcome, reason } = validateWithZod(decisionSchema, req.body);
       const application = await this.review.decide(applicationId, this.requireUserId(req), outcome, reason);
-      sendResponse(res, HttpStatus.OK, "Decision saved", { application });
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.DECISION_SAVED, { application });
     } catch (error) {
       next(error);
     }
@@ -61,14 +63,14 @@ export class AdminBusinessReviewController implements IAdminBusinessReviewContro
         applicationId: req.params.applicationId,
       });
       await this.review.retry(applicationId, this.requireUserId(req));
-      sendResponse(res, HttpStatus.ACCEPTED, "Verification retry queued", {});
+      sendResponse(res, HttpStatus.ACCEPTED, RESPONSE_MESSAGES.VERIFICATION_RETRY_QUEUED, {});
     } catch (error) {
       next(error);
     }
   };
 
   private requireUserId(req: Request): number {
-    if (!req.user) throw new UnauthorizedError("Unauthorized access");
+    if (!req.user) throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED);
     return req.user.userId;
   }
 }

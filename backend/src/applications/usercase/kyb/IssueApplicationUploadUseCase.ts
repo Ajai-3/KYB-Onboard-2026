@@ -1,3 +1,4 @@
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import { randomUUID } from "node:crypto";
 import { inject, injectable } from "inversify";
 import { ConflictError } from "../../../domain/error/ConflictError.js";
@@ -21,18 +22,18 @@ export class IssueApplicationUploadUseCase implements IIssueApplicationUploadUse
 
   async execute(applicationId: string, ownerId: number, input: UploadRequestDTO): Promise<UploadUrlResultDTO> {
     const application = await this.repository.findOwned(applicationId, ownerId);
-    if (!application) throw new NotFoundError("Draft application not found");
+    if (!application) throw new NotFoundError(ERROR_MESSAGES.DRAFT_APPLICATION_NOT_FOUND);
     if (application.application.status !== APPLICATION_STATUS.DRAFT) {
-      throw new ConflictError("Submitted applications cannot replace their document");
+      throw new ConflictError(ERROR_MESSAGES.DOCUMENT_REPLACEMENT_FORBIDDEN);
     }
 
     const fileName = input.originalFileName.replace(/\\/g, "/").split("/").pop() ?? "";
     const extension = fileName.split(".").pop()?.toLowerCase();
     const isPdf = extension === "pdf" && input.contentType === "application/pdf";
     const isJpeg = (extension === "jpg" || extension === "jpeg") && input.contentType === "image/jpeg";
-    if (!isPdf && !isJpeg) throw new ConflictError("Choose a PDF or JPG document");
+    if (!isPdf && !isJpeg) throw new ConflictError(ERROR_MESSAGES.INVALID_DOCUMENT_TYPE);
     if (input.sizeBytes > env.kyb.maxUploadBytes) {
-      throw new ConflictError("The document must be 5 MB or smaller");
+      throw new ConflictError(ERROR_MESSAGES.DOCUMENT_TOO_LARGE);
     }
 
     const documentId = randomUUID();

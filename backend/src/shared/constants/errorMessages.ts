@@ -9,6 +9,21 @@ const ERROR_MESSAGES = {
   UNAUTHORIZED: "Unauthorized access",
   FORBIDDEN: "You do not have permission to access this resource",
   INTERNAL_SERVER_ERROR: "Request failed, please try again later",
+  DRAFT_APPLICATION_NOT_FOUND: "Draft application not found",
+  APPLICATION_NOT_FOUND: "Application not found",
+  PENDING_UPLOAD_NOT_FOUND: "Pending upload not found",
+  APPLICATION_DRAFT_UNAVAILABLE: "Application draft is unavailable",
+  DOCUMENT_REPLACEMENT_FORBIDDEN: "Submitted applications cannot replace their document",
+  INVALID_DOCUMENT_TYPE: "Choose a PDF or JPG document",
+  DOCUMENT_TOO_LARGE: "The document must be 5 MB or smaller",
+  DOCUMENT_SIGNATURE_MISMATCH: "The uploaded file content does not match its type",
+  DRAFT_CHANGED_DURING_UPLOAD: "The draft changed before the upload completed",
+  SUBMITTED_DOCUMENT_UNAVAILABLE: "Submitted document is unavailable",
+  APPLICATION_NOT_READY_FOR_DECISION: "This application is not ready for a final decision",
+  APPLICATION_CANNOT_BE_RETRIED: "This application cannot be retried in its current state",
+  APPLICATION_INCOMPLETE_FOR_SUBMISSION: "Complete the application details and upload a valid document before submitting",
+  APPLICATION_LOAD_AFTER_SUBMISSION_FAILED: "The application could not be loaded after submission",
+  UPLOAD_REFERENCE_REQUIRED: "Document upload reference is required",
 } as const;
 
 export default ERROR_MESSAGES;

@@ -1,4 +1,5 @@
 import type { Response } from "express";
+import { HttpStatus } from "../constants/HttpStatus.js";
 
 export interface ApiResponse<T extends Record<string, unknown> = Record<string, unknown>> {
   message: string;
@@ -7,7 +8,7 @@ export interface ApiResponse<T extends Record<string, unknown> = Record<string, 
 
 export function sendResponse<T extends Record<string, unknown> = Record<string, unknown>>(
   res: Response,
-  statusCode: number,
+  statusCode: HttpStatus,
   message: string,
   data: T = {} as T,
 ): void {

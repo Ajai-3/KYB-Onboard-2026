@@ -1,3 +1,4 @@
+import { API_ROUTES } from "../../shared/constants/apiRoutes.js";
 import { Router } from "express";
 import { container } from "../../infrastructure/invercify/invercify.config.js";
 import { TYPES } from "../../infrastructure/invercify/types.js";
@@ -6,11 +7,11 @@ import type { IAuthController } from "../interface/auth/IAuthController.js";
 const router = Router();
 const authController = container.get<IAuthController>(TYPES.IAuthController);
 
-router.post("/login", authController.login);
-router.post("/register", authController.register);
-router.patch("/verify", authController.verify);
-router.post("/logout", authController.logout);
+router.post(API_ROUTES.AUTH.LOGIN, authController.login);
+router.post(API_ROUTES.AUTH.REGISTER, authController.register);
+router.patch(API_ROUTES.AUTH.VERIFY, authController.verify);
+router.post(API_ROUTES.AUTH.LOGOUT, authController.logout);
 
-router.post("/refresh", authController.refreshToken);
+router.post(API_ROUTES.AUTH.REFRESH, authController.refreshToken);
 
 export default router;

@@ -1,3 +1,4 @@
+import { API_ROUTES } from "../../shared/constants/apiRoutes.js";
 import { Router } from "express";
 import { ROLE } from "../../domain/types/user.types.js";
 import { container } from "../../infrastructure/invercify/invercify.config.js";
@@ -9,9 +10,9 @@ const router = Router();
 const controller = container.get<IAdminBusinessReviewController>(TYPES.IAdminBusinessReviewController);
 
 router.use(authMiddleware(ROLE.ADMIN));
-router.get("/", controller.list);
-router.get("/:applicationId", controller.get);
-router.post("/:applicationId/decision", controller.decide);
-router.post("/:applicationId/retry", controller.retry);
+router.get(API_ROUTES.ROOT, controller.list);
+router.get(API_ROUTES.APPLICATION.BY_ID, controller.get);
+router.post(API_ROUTES.APPLICATION.DECISION, controller.decide);
+router.post(API_ROUTES.APPLICATION.RETRY, controller.retry);
 
 export default router;

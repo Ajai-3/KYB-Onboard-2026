@@ -1,3 +1,4 @@
+import ERROR_MESSAGES from "../../shared/constants/errorMessages.js";
 import { inject, injectable } from "inversify";
 import type { IBusinessApplicationRepository, VerificationJobPayload } from "../../domain/repositories/IBusinessApplicationRepository.js";
 import { APPLICATION_STATUS } from "../../domain/types/application.types.js";
@@ -29,7 +30,7 @@ export class BusinessVerificationWorker {
 
     try {
       const record = await this.repository.findForReview(job.applicationId);
-      if (!record || !record.document) throw new ConflictError("Submitted document is unavailable");
+      if (!record || !record.document) throw new ConflictError(ERROR_MESSAGES.SUBMITTED_DOCUMENT_UNAVAILABLE);
       if (record.application.status !== APPLICATION_STATUS.PROCESSING) return;
 
       const document = await this.objectStorage.getObject(record.document.objectKey);

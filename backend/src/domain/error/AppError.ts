@@ -1,12 +1,12 @@
 import { HttpStatus } from "../../shared/constants/HttpStatus.js";
 
 export class AppError extends Error {
-  public readonly statusCode: number;
+  public readonly statusCode: HttpStatus;
   public readonly data: Record<string, unknown>;
 
   constructor(
     message: string,
-    statusCode: number = HttpStatus.INTERNAL_SERVER_ERROR,
+    statusCode: HttpStatus = HttpStatus.INTERNAL_SERVER_ERROR,
     data: Record<string, unknown> = {},
   ) {
     super(message);

@@ -1,3 +1,5 @@
+import RESPONSE_MESSAGES from "../../../shared/constants/responseMessages.js";
+import ERROR_MESSAGES from "../../../shared/constants/errorMessages.js";
 import type { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "inversify";
 import { BadRequestError } from "../../../domain/error/BadRequestError.js";
@@ -34,7 +36,7 @@ export class BusinessApplicationController implements IBusinessApplicationContro
     try {
       const input = validateWithZod(businessDetailsSchema, req.body);
       const result = await this.applications.createDraft(this.requireUserId(req), input);
-      sendResponse(res, HttpStatus.CREATED, "Draft created", { application: result });
+      sendResponse(res, HttpStatus.CREATED, RESPONSE_MESSAGES.DRAFT_CREATED, { application: result });
     } catch (error) {
       next(error);
     }
@@ -47,7 +49,7 @@ export class BusinessApplicationController implements IBusinessApplicationContro
       });
       const input = validateWithZod(businessDetailsSchema, req.body);
       const result = await this.applications.updateDraft(applicationId, this.requireUserId(req), input);
-      sendResponse(res, HttpStatus.OK, "Draft updated", { application: result });
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.DRAFT_UPDATED, { application: result });
     } catch (error) {
       next(error);
     }
@@ -56,7 +58,7 @@ export class BusinessApplicationController implements IBusinessApplicationContro
   listOwned = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const applications = await this.applications.listOwned(this.requireUserId(req));
-      sendResponse(res, HttpStatus.OK, "Applications retrieved", { applications });
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.APPLICATIONS_RETRIEVED, { applications });
     } catch (error) {
       next(error);
     }
@@ -68,7 +70,7 @@ export class BusinessApplicationController implements IBusinessApplicationContro
         applicationId: req.params.applicationId,
       });
       const application = await this.applications.getOwned(applicationId, this.requireUserId(req));
-      sendResponse(res, HttpStatus.OK, "Application retrieved", { application });
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.APPLICATION_RETRIEVED, { application });
     } catch (error) {
       next(error);
     }
@@ -81,7 +83,7 @@ export class BusinessApplicationController implements IBusinessApplicationContro
       });
       const input = validateWithZod(uploadRequestSchema, req.body);
       const upload = await this.issueUpload.execute(applicationId, this.requireUserId(req), input);
-      sendResponse(res, HttpStatus.OK, "Upload authorized", { upload });
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.UPLOAD_AUTHORIZED, { upload });
     } catch (error) {
       next(error);
     }
@@ -93,13 +95,13 @@ export class BusinessApplicationController implements IBusinessApplicationContro
         applicationId: req.params.applicationId,
       });
       if (typeof req.body?.documentId !== "string") {
-        throw new BadRequestError("Document upload reference is required");
+        throw new BadRequestError(ERROR_MESSAGES.UPLOAD_REFERENCE_REQUIRED);
       }
       const documentId = validateWithZod(applicationIdSchema, {
         applicationId: req.body.documentId,
       }).applicationId;
       await this.completeUploadUseCase.execute(applicationId, this.requireUserId(req), documentId);
-      sendResponse(res, HttpStatus.OK, "Document upload verified", {});
+      sendResponse(res, HttpStatus.OK, RESPONSE_MESSAGES.UPLOAD_VERIFIED, {});
     } catch (error) {
       next(error);
     }
@@ -111,14 +113,14 @@ export class BusinessApplicationController implements IBusinessApplicationContro
         applicationId: req.params.applicationId,
       });
       const application = await this.submitApplication.execute(applicationId, this.requireUserId(req));
-      sendResponse(res, HttpStatus.ACCEPTED, "Application submitted", { application });
+      sendResponse(res, HttpStatus.ACCEPTED, RESPONSE_MESSAGES.APPLICATION_SUBMITTED, { application });
     } catch (error) {
       next(error);
     }
   };
 
   private requireUserId(req: Request): number {
-    if (!req.user) throw new UnauthorizedError("Unauthorized access");
+    if (!req.user) throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED);
     return req.user.userId;
   }
 }
