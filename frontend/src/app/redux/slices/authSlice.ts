@@ -1,7 +1,8 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { AuthUser } from "@/features/auth/types/auth.types";
 
 interface AuthState {
-  user: any | null;
+  user: AuthUser | null;
   isAuthenticated: boolean;
   accessToken: string | null;
 }
@@ -18,7 +19,7 @@ const authSlice = createSlice({
   reducers: {
     setAuth: (
       state,
-      action: PayloadAction<{ accessToken: string; user: any }>,
+      action: PayloadAction<{ accessToken: string; user: AuthUser }>,
     ) => {
       state.isAuthenticated = true;
       state.accessToken = action.payload.accessToken;
@@ -27,7 +28,7 @@ const authSlice = createSlice({
     setAccessToken: (state, action: PayloadAction<string>) => {
       state.accessToken = action.payload;
     },
-    updateUser: (state, action: PayloadAction<any>) => {
+    updateUser: (state, action: PayloadAction<AuthUser>) => {
       state.user = action.payload;
     },
     logout: (state) => {

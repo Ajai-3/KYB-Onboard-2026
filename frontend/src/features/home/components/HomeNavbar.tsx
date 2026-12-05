@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LogOut, Menu, UserRound } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
@@ -76,6 +76,8 @@ export const HomeNavbar = () => {
     (state) => state.auth.isAuthenticated,
   );
   const logoutMutation = useLogoutMutation();
+  const location = useLocation();
+  const isHome = location.pathname === "/";
   const handleLogout = () => setLogoutConfirmOpen(true);
   const confirmLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -86,29 +88,28 @@ export const HomeNavbar = () => {
   return (
     <header className="sticky top-0 z-50 border-b border-midnight-80/60 bg-midnight/95 backdrop-blur-md">
       <div className="flex h-14 w-full items-center justify-between gap-ds-3 px-4 sm:px-6 lg:px-8">
-        <a
-          href="#top"
+        <Link
+          to={isHome ? "#top" : "/"}
           className="inline-flex items-center gap-ds-2 rounded-ds-xs text-snow transition-opacity duration-instant hover:opacity-85"
         >
           <BrandMark />
           <span className="text-ds-sm font-semibold tracking-tight sm:text-ds-md">
             KYB Onboard
           </span>
-        </a>
+        </Link>
 
         <nav
           aria-label="Primary navigation"
           className="hidden items-center gap-ds-5 md:flex"
         >
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow"
-            >
-              {item.label}
-            </a>
+          {isHome && NAV_ITEMS.map((item) => (
+            <a key={item.href} href={item.href} className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow">{item.label}</a>
           ))}
+          {isAuthenticated && user?.role === "USER" && <>
+            <Link to="/business/kyb" className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-lime-accent transition-colors duration-instant hover:text-lime-accent-hover">Business verification</Link>
+            <Link to="/business/applications" className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-midnight-20 transition-colors duration-instant hover:text-snow">My applications</Link>
+          </>}
+          {isAuthenticated && user?.role === "ADMIN" && <Link to="/admin/applications" className="rounded-ds-xs px-ds-1 py-1 text-ds-sm text-lime-accent transition-colors duration-instant hover:text-lime-accent-hover">Review dashboard</Link>}
         </nav>
 
         <div className="hidden items-center gap-ds-3 md:flex">
@@ -174,40 +175,19 @@ export const HomeNavbar = () => {
                 aria-label="Mobile navigation"
                 className="flex flex-col gap-ds-2 px-ds-4"
               >
-                {NAV_ITEMS.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-ds-xs px-ds-2 py-ds-2 text-ds-md text-midnight-20 transition-colors duration-instant hover:bg-midnight-95 hover:text-snow"
-                  >
-                    {item.label}
-                  </a>
+                {NAV_ITEMS.map((item) => isHome ? (
+                  <a key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} className="rounded-ds-xs px-ds-2 py-ds-2 text-ds-md text-midnight-20 transition-colors duration-instant hover:bg-midnight-95 hover:text-snow">{item.label}</a>
+                ) : (
+                  <Link key={item.href} to={`/${item.href}`} onClick={() => setMobileMenuOpen(false)} className="rounded-ds-xs px-ds-2 py-ds-2 text-ds-md text-midnight-20 transition-colors duration-instant hover:bg-midnight-95 hover:text-snow">{item.label}</Link>
                 ))}
                 <div className="mt-ds-3 flex flex-col gap-ds-2 border-t border-midnight-80/70 pt-ds-3">
-                  <Button
-                    asChild
-                    className="h-10 w-full rounded-ds-pill bg-surface-muted text-midnight hover:bg-snow"
-                  >
-                    <Link
-                      to="/auth"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Get started
-                    </Link>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    asChild
-                    className="h-10 w-full rounded-ds-pill border-midnight-80 bg-midnight-95 text-snow hover:bg-midnight-80"
-                  >
-                    <Link
-                      to="/auth"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Sign in
-                    </Link>
-                  </Button>
+                  {isAuthenticated && user?.role === "USER" ? <>
+                    <Button asChild className="h-10 w-full rounded-ds-pill bg-lime-accent text-midnight hover:bg-lime-accent-hover"><Link to="/business/kyb" onClick={() => setMobileMenuOpen(false)}>Business verification</Link></Button>
+                    <Button variant="outline" asChild className="h-10 w-full rounded-ds-pill border-midnight-80 bg-midnight-95 text-snow hover:bg-midnight-80"><Link to="/business/applications" onClick={() => setMobileMenuOpen(false)}>My applications</Link></Button>
+                  </> : isAuthenticated && user?.role === "ADMIN" ? <Button asChild className="h-10 w-full rounded-ds-pill bg-lime-accent text-midnight hover:bg-lime-accent-hover"><Link to="/admin/applications" onClick={() => setMobileMenuOpen(false)}>Review dashboard</Link></Button> : <>
+                    <Button asChild className="h-10 w-full rounded-ds-pill bg-surface-muted text-midnight hover:bg-snow"><Link to="/auth" onClick={() => setMobileMenuOpen(false)}>Get started</Link></Button>
+                    <Button variant="outline" asChild className="h-10 w-full rounded-ds-pill border-midnight-80 bg-midnight-95 text-snow hover:bg-midnight-80"><Link to="/auth" onClick={() => setMobileMenuOpen(false)}>Sign in</Link></Button>
+                  </>}
                 </div>
               </nav>
             </SheetContent>

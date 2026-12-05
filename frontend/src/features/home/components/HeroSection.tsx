@@ -1,6 +1,8 @@
 import type { MouseEvent } from "react";
 import { ArrowRight, CheckCircle2, FileCheck2, ShieldAlert } from "lucide-react";
+import { Link } from "react-router-dom";
 
+import { useAppSelector } from "@/app/redux/hooks";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -35,6 +37,7 @@ const HeroAccentIcon = () => (
 );
 
 export const HeroSection = () => {
+  const user = useAppSelector((state) => state.auth.user);
   const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left;
@@ -63,7 +66,7 @@ export const HeroSection = () => {
           <HeroAccentIcon />
 
           <h1 className="mt-3 text-ds-xl leading-[1.08] font-normal tracking-tight text-snow sm:text-ds-2xl md:text-ds-3xl">
-            Decide who to onboard with confidence
+            Business verification, from submission to decision
           </h1>
 
           <p className="mx-auto mt-3 max-w-2xl text-ds-sm leading-relaxed text-midnight-20 sm:text-ds-md">
@@ -77,12 +80,12 @@ export const HeroSection = () => {
               asChild
               className="group h-11 rounded-ds-pill bg-surface-muted py-1.5 pr-1.5 pl-5 text-ds-sm font-medium text-midnight hover:bg-snow"
             >
-              <a href="#workflow">
-                <span>Start onboarding</span>
+              <Link to={user?.role === "ADMIN" ? "/admin/applications" : user ? "/business/kyb" : "/auth"}>
+                <span>Start verification</span>
                 <span className="inline-flex size-8 items-center justify-center rounded-ds-sm bg-lime-accent text-midnight transition-colors duration-instant group-hover:bg-lime-accent-hover">
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </span>
-              </a>
+              </Link>
             </Button>
 
             <Button

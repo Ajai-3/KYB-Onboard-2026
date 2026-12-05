@@ -35,7 +35,7 @@ export const useLoginMutation = (setServerError?: (message: string) => void) => 
       });
       setServerError?.("");
       toast.success(`Welcome back, ${data.user.name}!`);
-      navigate("/");
+      navigate(data.user.role === "ADMIN" ? "/admin/applications" : "/");
     },
     onError: (error) => {
       const message = getAuthErrorMessage(error, "Login failed. Please try again.");
