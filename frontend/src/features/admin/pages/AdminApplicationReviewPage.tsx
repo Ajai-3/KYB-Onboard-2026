@@ -56,7 +56,7 @@ export default function AdminApplicationReviewPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-midnight-80">Application review</p><h1 className="mt-1 text-3xl font-semibold tracking-tight text-midnight">{application.businessName}</h1><p className="mt-1 text-sm text-midnight-80">{STATUS_LABEL[application.status]} · Registration {application.registrationNumber}</p></div>
         <div className="flex flex-wrap gap-2">
-          {application.status === "PROCESSING_FAILED" && <Button onClick={() => retry.mutate(application.id)} disabled={retry.isPending} variant="outline" className="border-midnight-20 bg-white text-midnight hover:bg-midnight-20/40"><RefreshCw /> Retry verification</Button>}
+          {(application.status === "PROCESSING_FAILED" || application.status === "AI_REVIEWED") && <Button onClick={() => retry.mutate(application.id)} disabled={retry.isPending} variant="outline" className="border-midnight-20 bg-white text-midnight hover:bg-midnight-20/40"><RefreshCw />{application.status === "AI_REVIEWED" ? "Re-run AI verification" : "Retry verification"}</Button>}
           {canDecide && <><Button onClick={() => openDecision("APPROVED")} disabled={decision.isPending} className="bg-midnight text-snow hover:bg-midnight-80"><Check /> Approve</Button><Button variant="destructive" onClick={() => openDecision("REJECTED")} disabled={decision.isPending}><X /> Reject</Button></>}
         </div>
       </div>

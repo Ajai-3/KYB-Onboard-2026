@@ -1,5 +1,6 @@
 import type { ApplicationResponseDTO } from "../interface/dto/kyb/BusinessApplicationDTO.js";
 import type { BusinessApplicationRecord } from "../../domain/repositories/IBusinessApplicationRepository.js";
+import { APPLICATION_STATUS, VERIFICATION_JOB_STATUS } from "../../domain/types/application.types.js";
 
 export function toApplicationResponse(
   record: BusinessApplicationRecord,
@@ -34,7 +35,18 @@ export function toApplicationResponse(
       status: item.status,
       createdAt: item.createdAt.toISOString(),
     })),
-    review: includeReview ? review : null,
+    // A retry leaves the previous review row in the database until the new
+    // AI result is saved. Do not expose that old table/report while a new run
+    // is pending or has failed.
+    review: includeReview
+      && job?.status === VERIFICATION_JOB_STATUS.COMPLETED
+      && (
+        application.status === APPLICATION_STATUS.AI_REVIEWED
+        || application.status === APPLICATION_STATUS.APPROVED
+        || application.status === APPLICATION_STATUS.REJECTED
+      )
+      ? review
+      : null,
     decision: decision
       ? { outcome: decision.outcome, reason: decision.reason, createdAt: decision.createdAt.toISOString() }
       : null,

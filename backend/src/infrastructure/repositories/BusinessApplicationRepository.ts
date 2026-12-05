@@ -593,13 +593,11 @@ export class BusinessApplicationRepository
         .first();
       if (!application) return false;
       const retryFailedJob = application.status === APPLICATION_STATUS.PROCESSING_FAILED;
-      const retryLegacyUnavailableAi = application.status === APPLICATION_STATUS.AI_REVIEWED;
-      if (!retryFailedJob && !retryLegacyUnavailableAi) return false;
-      if (retryLegacyUnavailableAi) {
+      const rerunCompletedReview = application.status === APPLICATION_STATUS.AI_REVIEWED;
+      if (!retryFailedJob && !rerunCompletedReview) return false;
+      if (rerunCompletedReview) {
         const review = await tx.orm.public.ApplicationReview.where({ applicationId }).first();
-        const findings = review?.aiFindings;
-        if (!(typeof findings === "object" && findings !== null
-          && "mode" in findings && findings.mode === "UNAVAILABLE")) return false;
+        if (!review) return false;
       }
       const job = await tx.orm.public.VerificationJob
         .where({

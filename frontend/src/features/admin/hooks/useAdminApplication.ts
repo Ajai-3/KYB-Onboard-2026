@@ -10,5 +10,9 @@ export function useAdminApplication(id: string | undefined) {
     enabled: Boolean(id),
     queryFn: async () => (await apiClient.get<ApiEnvelope<{ application: BusinessApplication }>>(API_ROUTES.adminApplication(id))).data.data.application,
     retry: false,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === "SUBMITTED" || status === "PROCESSING" ? 2_000 : false;
+    },
   });
 }
