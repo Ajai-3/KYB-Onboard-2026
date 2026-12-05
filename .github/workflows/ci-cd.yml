@@ -56,8 +56,13 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           script: |
+            set -e
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
             image="${{ secrets.DOCKERHUB_USERNAME }}/kyb-onboard-backend:${{ github.sha }}"
+            echo "Removing Docker images not used by any container and stale builder cache"
+            docker image prune --all --force
+            docker builder prune --all --force
+            df -h /var/lib/docker
             docker pull "$image"
             image_revision="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$image")"
             if [ "$image_revision" != "${{ github.sha }}" ]; then
