@@ -27,15 +27,50 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
   ) {}
 
   async process(job: VerificationJobPayload): Promise<void> {
+    logger.debug("Verification job received by worker", {
+      applicationId: job.applicationId,
+      jobId: job.jobId,
+    });
     const attempt = await this.repository.claimVerification(job.jobId, job.applicationId);
-    if (attempt === null) return;
+    if (attempt === null) {
+      logger.debug("Verification job was not claimed; skipping", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+      });
+      return;
+    }
+    logger.debug("Verification job claimed", {
+      applicationId: job.applicationId,
+      jobId: job.jobId,
+      attempt,
+    });
 
     try {
       const record = await this.repository.findForReview(job.applicationId);
-      if (!record || !record.document) throw new ConflictError(ERROR_MESSAGES.SUBMITTED_DOCUMENT_UNAVAILABLE);
-      if (record.application.status !== APPLICATION_STATUS.PROCESSING) return;
+      if (!record || !record.document) {
+        throw new ConflictError(ERROR_MESSAGES.SUBMITTED_DOCUMENT_UNAVAILABLE);
+      }
+      if (record.application.status !== APPLICATION_STATUS.PROCESSING) {
+        logger.debug("Verification job skipped because application is not processing", {
+          applicationId: job.applicationId,
+          jobId: job.jobId,
+          applicationStatus: record.application.status,
+        });
+        return;
+      }
 
+      logger.debug("Downloading submitted document from object storage", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+        contentType: record.document.contentType,
+      });
       const document = await this.objectStorage.getObject(record.document.objectKey);
+      logger.debug("Submitted document downloaded", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+        documentBytes: document.length,
+        pdfSignature: document.subarray(0, 5).toString("ascii"),
+      });
       const extractedText = await this.textExtractor.extractText(document, record.document.contentType);
       logger.info("Verification document extracted", {
         applicationId: job.applicationId,
@@ -54,11 +89,30 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         contactEmail: record.application.contactEmail,
       };
       const comparisons = compareBusinessFields(submitted, extractedFields);
+      logger.debug("Deterministic document comparisons completed", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+        extractedCharacterCount: extractedText.length,
+        comparisonCount: comparisons.length,
+        matchedCount: comparisons.filter((item) => item.result === "MATCH").length,
+        missingCount: comparisons.filter((item) => item.result === "MISSING").length,
+      });
+      logger.debug("AI advisory review started", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+        model: this.aiReview.modelName,
+      });
       const aiFindings = await this.aiReview.review({
         submitted,
         extracted: extractedFields,
         comparisons,
         extractedText,
+      });
+      logger.debug("AI advisory review completed", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
+        mode: aiFindings.mode,
+        recommendation: aiFindings.recommendation,
       });
 
       await this.repository.saveVerificationResult({
@@ -70,6 +124,10 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         extractedText,
         ocrEngine: this.textExtractor.engineName,
         geminiModel: this.aiReview.modelName,
+      });
+      logger.debug("Verification result saved", {
+        applicationId: job.applicationId,
+        jobId: job.jobId,
       });
     } catch (error) {
       logger.error("Business verification job failed", {

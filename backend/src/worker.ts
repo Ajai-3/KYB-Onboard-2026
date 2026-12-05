@@ -26,10 +26,25 @@ async function dispatchOutbox(): Promise<void> {
         await delay(env.kyb.outboxPollIntervalMs);
         continue;
       }
+      logger.debug("Outbox event claimed for RabbitMQ publish", {
+        eventId: event.id,
+        eventType: event.eventType,
+        attempts: event.attempts,
+      });
       try {
         await broker.publish(event.eventType, event.payload);
         await repository.markOutboxPublished(event.id);
-      } catch {
+        logger.debug("Outbox event published to RabbitMQ", {
+          eventId: event.id,
+          eventType: event.eventType,
+        });
+      } catch (error) {
+        logger.error("Outbox event publish failed", {
+          eventId: event.id,
+          eventType: event.eventType,
+          errorType: error instanceof Error ? error.name : "Unknown error",
+          errorMessage: error instanceof Error ? error.message : String(error),
+        });
         const backoffMs = Math.min(1_000 * 2 ** Math.min(event.attempts, 8), 5 * 60_000);
         const jitterMs = Math.floor(Math.random() * Math.min(backoffMs / 2, 30_000));
         await repository.markOutboxFailed(
@@ -38,14 +53,20 @@ async function dispatchOutbox(): Promise<void> {
           "BROKER_PUBLISH_FAILED",
         );
       }
-    } catch {
+    } catch (error) {
+      logger.error("Outbox dispatch loop failed", {
+        errorType: error instanceof Error ? error.name : "Unknown error",
+        errorMessage: error instanceof Error ? error.message : String(error),
+      });
       await delay(env.kyb.outboxPollIntervalMs);
     }
   }
 }
 
 async function startWorker(): Promise<void> {
+  logger.debug("Connecting verification worker to database");
   await connectDatabase();
+  logger.debug("Connecting verification worker to RabbitMQ");
   await broker.connect();
   await verificationConsumer.start();
   void dispatchOutbox();
