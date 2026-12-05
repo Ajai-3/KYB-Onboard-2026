@@ -19,6 +19,7 @@ const ERROR_MESSAGES = {
   DOCUMENT_SIGNATURE_MISMATCH: "The uploaded file content does not match its type",
   DRAFT_CHANGED_DURING_UPLOAD: "The draft changed before the upload completed",
   SUBMITTED_DOCUMENT_UNAVAILABLE: "Submitted document is unavailable",
+  OCR_OUTPUT_UNUSABLE: "Document text extraction returned unusable output",
   APPLICATION_NOT_READY_FOR_DECISION: "This application is not ready for a final decision",
   APPLICATION_CANNOT_BE_RETRIED: "This application cannot be retried in its current state",
   APPLICATION_INCOMPLETE_FOR_SUBMISSION: "Complete the application details and upload a valid document before submitting",

@@ -27,51 +27,47 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
   ) {}
 
   async process(job: VerificationJobPayload): Promise<void> {
-    logger.debug("Verification job received by worker", {
+    console.log("[KYB FLOW] Worker received verification job", {
       applicationId: job.applicationId,
       jobId: job.jobId,
     });
     const attempt = await this.repository.claimVerification(job.jobId, job.applicationId);
     if (attempt === null) {
-      logger.debug("Verification job was not claimed; skipping", {
-        applicationId: job.applicationId,
-        jobId: job.jobId,
-      });
+      console.log("[KYB FLOW] Job was not claimable; skipping", { jobId: job.jobId });
       return;
     }
-    logger.debug("Verification job claimed", {
-      applicationId: job.applicationId,
-      jobId: job.jobId,
-      attempt,
-    });
 
     try {
+      console.log("[KYB FLOW] Loading submitted application", {
+        applicationId: job.applicationId,
+        attempt,
+      });
       const record = await this.repository.findForReview(job.applicationId);
-      if (!record || !record.document) {
-        throw new ConflictError(ERROR_MESSAGES.SUBMITTED_DOCUMENT_UNAVAILABLE);
-      }
+      if (!record || !record.document) throw new ConflictError(ERROR_MESSAGES.SUBMITTED_DOCUMENT_UNAVAILABLE);
       if (record.application.status !== APPLICATION_STATUS.PROCESSING) {
-        logger.debug("Verification job skipped because application is not processing", {
+        console.log("[KYB FLOW] Application is not in PROCESSING status; skipping", {
           applicationId: job.applicationId,
-          jobId: job.jobId,
-          applicationStatus: record.application.status,
+          status: record.application.status,
         });
         return;
       }
 
-      logger.debug("Downloading submitted document from object storage", {
+      console.log("[KYB FLOW] Downloading document from object storage", {
         applicationId: job.applicationId,
-        jobId: job.jobId,
         contentType: record.document.contentType,
       });
       const document = await this.objectStorage.getObject(record.document.objectKey);
-      logger.debug("Submitted document downloaded", {
+      console.log("[KYB FLOW] Document downloaded", {
         applicationId: job.applicationId,
-        jobId: job.jobId,
-        documentBytes: document.length,
+        bytes: document.length,
         pdfSignature: document.subarray(0, 5).toString("ascii"),
       });
       const extractedText = await this.textExtractor.extractText(document, record.document.contentType);
+      console.log("[KYB FLOW] Document extraction finished", {
+        applicationId: job.applicationId,
+        engine: this.textExtractor.engineName,
+        extractedCharacters: extractedText.length,
+      });
       logger.info("Verification document extracted", {
         applicationId: job.applicationId,
         jobId: job.jobId,
@@ -80,6 +76,13 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         documentBytes: document.length,
         extractedCharacterCount: extractedText.length,
       });
+      if (extractedText.trim() === "B=") {
+        console.log("[KYB FLOW] OCR returned only B=; stopping before AI review", {
+          applicationId: job.applicationId,
+        });
+        throw new ConflictError(ERROR_MESSAGES.OCR_OUTPUT_UNUSABLE);
+      }
+
       const extractedFields = extractBusinessFields(extractedText);
       const submitted = {
         businessName: record.application.businessName,
@@ -89,28 +92,22 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         contactEmail: record.application.contactEmail,
       };
       const comparisons = compareBusinessFields(submitted, extractedFields);
-      logger.debug("Deterministic document comparisons completed", {
+      console.log("[KYB FLOW] Field comparison finished", {
         applicationId: job.applicationId,
-        jobId: job.jobId,
-        extractedCharacterCount: extractedText.length,
-        comparisonCount: comparisons.length,
-        matchedCount: comparisons.filter((item) => item.result === "MATCH").length,
-        missingCount: comparisons.filter((item) => item.result === "MISSING").length,
+        total: comparisons.length,
+        matches: comparisons.filter((item) => item.result === "MATCH").length,
+        mismatches: comparisons.filter((item) => item.result === "MISMATCH").length,
+        missing: comparisons.filter((item) => item.result === "MISSING").length,
       });
-      logger.debug("AI advisory review started", {
-        applicationId: job.applicationId,
-        jobId: job.jobId,
-        model: this.aiReview.modelName,
-      });
+      console.log("[KYB FLOW] Starting AI advisory review", { applicationId: job.applicationId });
       const aiFindings = await this.aiReview.review({
         submitted,
         extracted: extractedFields,
         comparisons,
         extractedText,
       });
-      logger.debug("AI advisory review completed", {
+      console.log("[KYB FLOW] AI advisory review finished", {
         applicationId: job.applicationId,
-        jobId: job.jobId,
         mode: aiFindings.mode,
         recommendation: aiFindings.recommendation,
       });
@@ -125,11 +122,14 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         ocrEngine: this.textExtractor.engineName,
         geminiModel: this.aiReview.modelName,
       });
-      logger.debug("Verification result saved", {
+      console.log("[KYB FLOW] Verification result saved", { applicationId: job.applicationId });
+    } catch (error) {
+      console.log("[KYB FLOW] Verification processing failed", {
         applicationId: job.applicationId,
         jobId: job.jobId,
+        attempt,
+        error: error instanceof Error ? error.message : String(error),
       });
-    } catch (error) {
       logger.error("Business verification job failed", {
         applicationId: job.applicationId,
         jobId: job.jobId,
@@ -137,11 +137,15 @@ export class BusinessVerificationWorker implements IBusinessVerificationWorker {
         errorType: error instanceof Error ? error.name : "Unknown error",
         errorMessage: error instanceof Error ? error.message : String(error),
       });
-      const retryAt = attempt < env.kyb.maxAttempts ? this.retryTime(attempt) : null;
+      const isUnusableOcrOutput = error instanceof ConflictError
+        && error.message === ERROR_MESSAGES.OCR_OUTPUT_UNUSABLE;
+      const retryAt = !isUnusableOcrOutput && attempt < env.kyb.maxAttempts
+        ? this.retryTime(attempt)
+        : null;
       await this.repository.failVerification(
         job.jobId,
         job.applicationId,
-        "VERIFICATION_PROCESSING_FAILED",
+        isUnusableOcrOutput ? "OCR_OUTPUT_UNUSABLE" : "VERIFICATION_PROCESSING_FAILED",
         env.kyb.maxAttempts,
         retryAt,
       );

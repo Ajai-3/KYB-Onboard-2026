@@ -26,7 +26,7 @@ async function dispatchOutbox(): Promise<void> {
         await delay(env.kyb.outboxPollIntervalMs);
         continue;
       }
-      logger.debug("Outbox event claimed for RabbitMQ publish", {
+      console.log("[KYB FLOW] Outbox event claimed", {
         eventId: event.id,
         eventType: event.eventType,
         attempts: event.attempts,
@@ -34,16 +34,14 @@ async function dispatchOutbox(): Promise<void> {
       try {
         await broker.publish(event.eventType, event.payload);
         await repository.markOutboxPublished(event.id);
-        logger.debug("Outbox event published to RabbitMQ", {
+        console.log("[KYB FLOW] Outbox event published", {
           eventId: event.id,
           eventType: event.eventType,
         });
       } catch (error) {
-        logger.error("Outbox event publish failed", {
+        console.log("[KYB FLOW] Outbox publish failed", {
           eventId: event.id,
-          eventType: event.eventType,
-          errorType: error instanceof Error ? error.name : "Unknown error",
-          errorMessage: error instanceof Error ? error.message : String(error),
+          error: error instanceof Error ? error.message : String(error),
         });
         const backoffMs = Math.min(1_000 * 2 ** Math.min(event.attempts, 8), 5 * 60_000);
         const jitterMs = Math.floor(Math.random() * Math.min(backoffMs / 2, 30_000));
@@ -53,23 +51,20 @@ async function dispatchOutbox(): Promise<void> {
           "BROKER_PUBLISH_FAILED",
         );
       }
-    } catch (error) {
-      logger.error("Outbox dispatch loop failed", {
-        errorType: error instanceof Error ? error.name : "Unknown error",
-        errorMessage: error instanceof Error ? error.message : String(error),
-      });
+    } catch {
       await delay(env.kyb.outboxPollIntervalMs);
     }
   }
 }
 
 async function startWorker(): Promise<void> {
-  logger.debug("Connecting verification worker to database");
+  console.log("[KYB FLOW] Connecting worker to database");
   await connectDatabase();
-  logger.debug("Connecting verification worker to RabbitMQ");
+  console.log("[KYB FLOW] Connecting worker to RabbitMQ");
   await broker.connect();
   await verificationConsumer.start();
   void dispatchOutbox();
+  console.log("[KYB FLOW] Verification worker started");
   logger.info("KYB verification worker started");
 }
 
