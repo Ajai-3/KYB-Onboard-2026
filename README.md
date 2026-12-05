@@ -6,6 +6,8 @@
 
 Businesses submit entity details and supporting registration documents via direct private S3 upload. An asynchronous verification worker runs OCR, deterministic field comparison, and advisory Gemini AI analysis — while human reviewers retain every final approval or rejection decision.
 
+**Live application:** [https://kyb.ajaiiii.cloud/](https://kyb.ajaiiii.cloud/)
+
 <br />
 
 ![Tech Stack Icons](https://skillicons.dev/icons?i=react,ts,vite,tailwind,redux,nodejs,express,postgres,prisma,aws,rabbitmq,docker,githubactions)
@@ -49,6 +51,10 @@ flowchart LR
     Worker -->|Save review & AI_REVIEWED| DB
     Admin["Admin Reviewer (React)"] -->|Inspect evidence & decide| API
 ```
+
+### Architecture Diagram
+
+![KYB verification architecture](docs/images/kyb-verification-architecture.png)
 
 ---
 
@@ -175,6 +181,8 @@ KYB-Onboard-2026/
 │   │       └── admin/           # Reviewer queue, field comparisons, AI advisory panel, decisions
 │   └── .env.example
 ├── docs/
+│   ├── ARCHITECTURE.md          # Full submission, verification, and admin decision flow
+│   ├── DATABASE-DATA-MODEL.md   # Database tables and relationships
 │   └── AI_USAGE.md              # AI tools, assisted areas, and manual review notes
 ├── docker-compose.yml
 └── docker-compose.prod.yml
@@ -184,4 +192,6 @@ KYB-Onboard-2026/
 
 ## Documentation
 
+- **Architecture Explanation**: See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the simple upload-to-worker flow, architecture image, and example database records.
 - **AI Usage Notes**: See [docs/AI_USAGE.md](docs/AI_USAGE.md) for details on AI tools used, AI-assisted components, manual work, and review notes.
+- **Database Data Model**: See [docs/DATABASE-DATA-MODEL.md](docs/DATABASE-DATA-MODEL.md) for table fields, constraints, and relationships.
