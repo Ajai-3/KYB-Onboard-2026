@@ -13,9 +13,14 @@ const MAX_PDF_PAGES = 10;
 
 @injectable()
 export class TesseractDocumentTextExtractor implements IDocumentTextExtractor {
-  readonly engineName = "Tesseract.js";
+  readonly engineName = "Poppler text extraction + Tesseract.js OCR";
 
   async extractText(file: Buffer, contentType: string): Promise<string> {
+    if (contentType === "application/pdf") {
+      const embeddedText = await this.extractPdfText(file);
+      if (this.hasReadableText(embeddedText)) return embeddedText;
+    }
+
     const images = contentType === "application/pdf" ? await this.renderPdf(file) : [file];
     const worker = await createWorker(env.ocr.language);
     try {
@@ -28,6 +33,31 @@ export class TesseractDocumentTextExtractor implements IDocumentTextExtractor {
     } finally {
       await worker.terminate();
     }
+  }
+
+  private async extractPdfText(file: Buffer): Promise<string> {
+    const workingDirectory = await mkdtemp(join(tmpdir(), "kyb-pdf-text-"));
+    const inputPath = join(workingDirectory, "source.pdf");
+    try {
+      await writeFile(inputPath, file, { mode: 0o600 });
+      const { stdout } = await execFile("pdftotext", [
+        "-layout",
+        "-enc",
+        "UTF-8",
+        inputPath,
+        "-",
+      ], { timeout: 60_000, maxBuffer: 2_000_000 });
+      return stdout.trim();
+    } catch {
+      // Scanned PDFs may have no text layer; fall back to rendering and OCR.
+      return "";
+    } finally {
+      await rm(workingDirectory, { recursive: true, force: true });
+    }
+  }
+
+  private hasReadableText(text: string): boolean {
+    return (text.match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 12;
   }
 
   private async renderPdf(file: Buffer): Promise<Buffer[]> {
